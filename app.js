@@ -244,6 +244,60 @@ const btnLogout = document.getElementById('btn-logout');
 
 let produtos = [];
 let primeiraCargaFeita = false;
+function isProdutoPromocao(item) {
+    if (!item) return false;
+    return String(item.promocao || item.PROMOCAO || '').trim() === '*';
+}
+
+function atualizarEstiloSelectMarcas() {
+    const marcasComPromo = new Set(
+        (produtos || [])
+            .filter(isProdutoPromocao)
+            .map(p => String(p.marca || p.MARCA || '').trim().toUpperCase())
+            .filter(Boolean)
+    );
+
+    // 1. Pinta os itens da lista suspensa (#lista-marca-condensadora)
+    const lista = document.getElementById('lista-marca-condensadora');
+    if (lista) {
+        lista.querySelectorAll('li').forEach(li => {
+            const marcaLi = String(li.getAttribute('data-value') || '').trim().toUpperCase();
+            const temPromo = marcasComPromo.has(marcaLi);
+
+            if (temPromo) {
+                li.classList.remove('hover:bg-blue-50', 'border-slate-50');
+                li.classList.add('bg-blue-700', 'hover:bg-blue-800', 'text-white', 'border-blue-600');
+            } else {
+                li.classList.remove('bg-blue-700', 'hover:bg-blue-800', 'text-white', 'border-blue-600');
+                li.classList.add('hover:bg-blue-50', 'border-slate-50');
+            }
+        });
+    }
+
+    // 2. Pinta o botão principal (#btn-marca-condensadora) quando a marca selecionada tem promoção
+    const marcaAtual = String(document.getElementById('marca-condensadora')?.value || '').trim().toUpperCase();
+    const btnMarca = document.getElementById('btn-marca-condensadora');
+    const setaMarca = document.getElementById('seta-marca-condensadora');
+
+    if (btnMarca) {
+        const atualTemPromo = marcaAtual !== '' && marcasComPromo.has(marcaAtual);
+        if (atualTemPromo) {
+            btnMarca.classList.remove('bg-white', 'border-slate-300', 'text-slate-700', 'hover:border-blue-400');
+            btnMarca.classList.add('bg-blue-700', 'border-blue-700', 'text-white', 'hover:bg-blue-800');
+            if (setaMarca) {
+                setaMarca.classList.remove('text-slate-500');
+                setaMarca.classList.add('text-white');
+            }
+        } else {
+            btnMarca.classList.remove('bg-blue-700', 'border-blue-700', 'text-white', 'hover:bg-blue-800');
+            btnMarca.classList.add('bg-white', 'border-slate-300', 'text-slate-700', 'hover:border-blue-400');
+            if (setaMarca) {
+                setaMarca.classList.remove('text-white');
+                setaMarca.classList.add('text-slate-500');
+            }
+        }
+    }
+}
 
 async function carregarProdutosSupabase(forcarBaixar = false) {
     try {
@@ -266,6 +320,7 @@ async function carregarProdutosSupabase(forcarBaixar = false) {
         // Se nada mudou e já temos cache, não gasta internet
         if (!forcarBaixar && cache && vEstoqueLocal === vEstoqueNuvem && vCustosLocal === vCustosNuvem) {
             produtos = JSON.parse(cache);
+            atualizarEstiloSelectMarcas(); // <--- ADICIONADO
             console.log(`📦 Estoque e Preços carregados do Cache.`);
             
             // 🔥 SÓ ATUALIZA A TELA SE FOR A PRIMEIRA VEZ QUE ABRE O SISTEMA
@@ -290,6 +345,7 @@ async function carregarProdutosSupabase(forcarBaixar = false) {
         if (!resJson.sucesso) throw new Error("Falha ao baixar catálogo.");
 
         produtos = resJson.dados;
+        atualizarEstiloSelectMarcas(); // <--- ADICIONADO
 
         // Salva tudo localmente para a próxima vez
         localStorage.setItem('climario_catalogo_produtos', JSON.stringify(produtos));
@@ -483,7 +539,7 @@ async function executarCalculoSeguro() {
     const versaoAtual = localStorage.getItem('climario_versao_catalogo') || '1';
 
     // limite de desconto
-    const limiteAlcada = 21.99;
+    const limiteAlcada = 24.99;
     
     const msgHipotese = document.getElementById('msg-hipotese');
     const textoDescontoVisual = document.getElementById('texto-input-desconto');
@@ -890,8 +946,6 @@ window.popularTabela = function(lista, corpo, container) {
             }
         });
 
-        // Ordena grupos: condensadoras por n° de splits → BTU;
-        // evaporadoras por tipo (HW → Black → K7 1V → grelha 1V → K7 4V → grelha 4V → outros) → BTU
         gruposParaRenderizar.sort((a, b) => chaveOrdemGrupo(a) - chaveOrdemGrupo(b));
 
         const skusParaAtualizarPreco = [];
@@ -899,6 +953,7 @@ window.popularTabela = function(lista, corpo, container) {
         gruposParaRenderizar.forEach((grupo, index) => {
             const itemPrincipal = grupo.itens[0]; 
             const skuPrincipal = String(itemPrincipal.sku || itemPrincipal.SKU).trim();
+            const emPromocao = isProdutoPromocao(itemPrincipal);
             skusParaAtualizarPreco.push(skuPrincipal);
 
             const nomeExibicaoTabela = grupo.isFamilia ? grupo.nome.toUpperCase() : (itemPrincipal.produto || itemPrincipal.DESCRIÇÃO || "Item").toUpperCase();
@@ -906,38 +961,45 @@ window.popularTabela = function(lista, corpo, container) {
             let htmlSKU = "";
             
             if (grupo.isFamilia && grupo.itens.length > 1) {
-                htmlSKU = `<select class="w-[80px] bg-white border border-blue-300 rounded-sm px-1 py-1 text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-sm text-blue-800 font-bold select-tabela-estiloso" 
+                htmlSKU = `<select class="w-[80px] bg-white border border-blue-300 rounded-sm px-1 py-1 text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-sm text-blue-800 select-tabela-estiloso" 
                    onchange="atualizarLinhaDaTabela(this, '${idUnicoLinha}')">`;
                 grupo.itens.forEach(item => {
                     const s = String(item.sku || item.SKU).trim();
-                    htmlSKU += `<option value="${s}">${s}</option>`;
+                    const rotulo = isProdutoPromocao(item) ? `${s} ★` : s;
+                    htmlSKU += `<option value="${s}">${rotulo}</option>`;
                 });
                 htmlSKU += `</select>`;
             } else {
-                htmlSKU = `<span class="font-mono text-sm text-slate-900">${skuPrincipal}</span>`;
+                htmlSKU = `<span class="sku-texto font-mono text-sm ${emPromocao ? 'text-white' : 'text-slate-900'}">${skuPrincipal}</span>`;
             }
 
+            const trClasses = emPromocao
+                ? 'bg-blue-700 hover:bg-blue-800 text-white transition-colors'
+                : 'hover:bg-blue-50 transition-colors';
+            const tdBorder = emPromocao ? 'border-blue-600' : 'border-slate-200';
+            const spinnerCor = emPromocao ? 'text-blue-200' : 'text-slate-300';
+
             const linha = `
-                <tr class="hover:bg-blue-50 transition-colors" id="${idUnicoLinha}">
-                    <td class="border border-slate-200 px-2 py-2 text-center">
+                <tr class="${trClasses}" id="${idUnicoLinha}">
+                    <td class="border ${tdBorder} px-2 py-2 text-center">
                         <input type="number" min="0" data-sku="${skuPrincipal}" 
                             onchange="atualizarResumo()" onkeyup="atualizarResumo()"
-                            class="qtd-input w-12 text-center border border-slate-200 outline-none focus:border-blue-600">
+                            class="qtd-input w-12 text-center bg-white text-slate-900 font-bold border ${emPromocao ? 'border-blue-400' : 'border-slate-200'} rounded-sm outline-none focus:border-blue-600">
                     </td>
-                    <td class="border border-slate-200 px-1 py-1 text-center font-bold">
+                    <td class="border ${tdBorder} px-1 py-1 text-center font-bold">
                         ${htmlSKU}
                     </td>
-                    <td class="border border-slate-200 px-4 py-2 font-bold text-slate-900 desc-col text-md">
+                    <td class="border ${tdBorder} px-4 py-2 font-bold ${emPromocao ? 'text-white' : 'text-slate-900'} desc-col text-md">
                         ${nomeExibicaoTabela}
                     </td>
-                    <td class="border border-slate-200 px-4 py-2 text-center estoque-col text-sm font-bold">
+                    <td class="border ${tdBorder} px-4 py-2 text-center estoque-col text-sm font-bold">
                         ${itemPrincipal.estoque || itemPrincipal.ESTOQUE || 0}
                     </td>
-                    <td class="border border-slate-200 px-3 py-2 text-center font-bold text-slate-900 preco-avista-col">
-                        <i class="fas fa-spinner fa-spin text-slate-300 text-[10px]"></i>
+                    <td class="border ${tdBorder} px-3 py-2 text-center font-bold ${emPromocao ? 'text-white' : 'text-slate-900'} preco-avista-col">
+                        <i class="fas fa-spinner fa-spin ${spinnerCor} text-[10px]"></i>
                     </td>
-                    <td class="border border-slate-200 px-3 py-2 text-center font-bold text-slate-600 preco-parcelado-col">
-                        <i class="fas fa-spinner fa-spin text-slate-300 text-[10px]"></i>
+                    <td class="border ${tdBorder} px-3 py-2 text-center font-bold ${emPromocao ? 'text-white' : 'text-slate-600'} preco-parcelado-col">
+                        <i class="fas fa-spinner fa-spin ${spinnerCor} text-[10px]"></i>
                     </td>
                 </tr>`;
             corpo.innerHTML += linha;
@@ -989,11 +1051,46 @@ window.atualizarLinhaDaTabela = function(selectElement, idLinha) {
     const linha = document.getElementById(idLinha);
     const produtoData = produtos.find(p => String(p.sku || p.SKU).trim() === String(skuSelecionado).trim());
     
-    if (produtoData) {
+    if (produtoData && linha) {
+        const emPromocao = isProdutoPromocao(produtoData);
+
+        linha.className = emPromocao
+            ? 'bg-blue-700 hover:bg-blue-800 text-white transition-colors'
+            : 'hover:bg-blue-50 transition-colors';
+
+        linha.querySelectorAll('td').forEach(td => {
+            td.classList.toggle('border-blue-600', emPromocao);
+            td.classList.toggle('border-slate-200', !emPromocao);
+        });
+
+        const descCol = linha.querySelector('.desc-col');
+        if (descCol) {
+            descCol.classList.toggle('text-white', emPromocao);
+            descCol.classList.toggle('text-slate-900', !emPromocao);
+        }
+
+        const avistaCol = linha.querySelector('.preco-avista-col');
+        if (avistaCol) {
+            avistaCol.classList.toggle('text-white', emPromocao);
+            avistaCol.classList.toggle('text-slate-900', !emPromocao);
+            avistaCol.innerHTML = `<i class="fas fa-spinner fa-spin ${emPromocao ? 'text-blue-200' : 'text-slate-300'} text-[10px]"></i>`;
+        }
+
+        const parceladoCol = linha.querySelector('.preco-parcelado-col');
+        if (parceladoCol) {
+            parceladoCol.classList.toggle('text-white', emPromocao);
+            parceladoCol.classList.toggle('text-slate-600', !emPromocao);
+            parceladoCol.innerHTML = `<i class="fas fa-spinner fa-spin ${emPromocao ? 'text-blue-200' : 'text-slate-300'} text-[10px]"></i>`;
+        }
+
         const inputQtd = linha.querySelector('.qtd-input');
-        inputQtd.setAttribute('data-sku', skuSelecionado);
+        if (inputQtd) {
+            inputQtd.setAttribute('data-sku', skuSelecionado);
+            inputQtd.classList.toggle('border-blue-400', emPromocao);
+            inputQtd.classList.toggle('border-slate-200', !emPromocao);
+        }
+
         linha.querySelector('.estoque-col').innerText = `${produtoData.estoque || produtoData.ESTOQUE || 0}`;
-        linha.querySelector('.preco-col').innerHTML = '<i class="fas fa-spinner fa-spin text-slate-300 text-[10px]"></i>';
         
         buscarPrecosBaseTabela([skuSelecionado]); 
         agendarCalculoAPI(); 
@@ -1001,10 +1098,12 @@ window.atualizarLinhaDaTabela = function(selectElement, idLinha) {
 };
 
 caixaMarca.addEventListener('change', async function(){
+    atualizarEstiloSelectMarcas(); // <--- ADICIONADO (atualiza a cor do botão da marca escolhida)
+
     let marcaEscolhida = caixaMarca.value.toUpperCase();
     corpoTabela.innerHTML = "";
     corpoEvap.innerHTML = "";
-
+    
     // 🧹 PREVENÇÃO: Apaga o número do Teste de Hipótese ao trocar de marca
     const inputEvidencia = document.getElementById('input-evidencia');
     if (inputEvidencia) inputEvidencia.value = '';
