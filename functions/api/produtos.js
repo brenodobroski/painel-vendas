@@ -8,22 +8,35 @@ export async function onRequestGet(context) {
             return new Response(JSON.stringify({ sucesso: false, erro: "Acesso Negado." }), { status: 401 });
         }
 
+        const SUPABASE_URL = 'https://ijkzolhxuuqmkuztdliv.supabase.co';
+        const SUPABASE_KEY = env.SUPABASE_CHAVE;
+
+        if (!SUPABASE_KEY) {
+            return new Response(JSON.stringify({
+                sucesso: false,
+                erro: "Erro no Servidor: A variável SUPABASE_CHAVE não foi configurada no Cloudflare Pages."
+            }), { status: 500 });
+        }
+
         // Pega a versão do catálogo que o app está pedindo na URL (ex: /api/produtos?v=1777...)
         const url = new URL(request.url);
         const versaoCatalogo = url.searchParams.get('v') || '1';
-        
-        // A chave única do cofre da vitrine
-        const CACHE_KEY = `VITRINE_VERSAO_${versaoCatalogo}`;
 
-        // 2. TENTA ABRIR O COFRE DA CLOUDFLARE
-        let vitrineProdutos = await env.CLIMARIO_CUSTOS.get(CACHE_KEY, "json");
+        // Chave limpa (sem header Authorization) para a Cache API da Cloudflare aceitar gravar
+        const cache = caches.default;
+        const cacheKey = new Request(`https://cache.climario.internal/vitrine?v=${encodeURIComponent(versaoCatalogo)}`, {
+            method: 'GET'
+        });
 
-        // 3. O COFRE ESTÁ VAZIO? (Só o 1º vendedor do dia entra aqui)
+        // 2. TENTA ABRIR O CACHE DA CLOUDFLARE (Gratuito e sem limite diário)
+        let vitrineProdutos = null;
+        const cachedResponse = await cache.match(cacheKey);
+        if (cachedResponse) {
+            vitrineProdutos = await cachedResponse.json();
+        }
+
+        // 3. O CACHE ESTÁ VAZIO? (Só o 1º vendedor dessa versão entra aqui)
         if (!vitrineProdutos) {
-            const SUPABASE_URL = 'https://ijkzolhxuuqmkuztdliv.supabase.co';
-            const SUPABASE_KEY = env.SUPABASE_CHAVE;
-
-            // Puxa TUDO do Supabase (Nomes, SKUs, Estoque, etc)
             const resposta = await fetch(`${SUPABASE_URL}/rest/v1/produtos?select=*`, {
                 method: 'GET',
                 headers: {
@@ -33,16 +46,22 @@ export async function onRequestGet(context) {
             });
 
             if (!resposta.ok) throw new Error("Falha ao puxar catálogo do banco.");
-            
+
             vitrineProdutos = await resposta.json();
 
             if (Array.isArray(vitrineProdutos) && vitrineProdutos.length > 0) {
-                // TRANCA NO COFRE POR 24 HORAS!
-                await env.CLIMARIO_CUSTOS.put(CACHE_KEY, JSON.stringify(vitrineProdutos), { expirationTtl: 86400 });
+                // Salva na borda da Cloudflare por 24 horas (86400s) sem bloquear a resposta
+                const respostaParaCache = new Response(JSON.stringify(vitrineProdutos), {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'public, max-age=86400'
+                    }
+                });
+                context.waitUntil(cache.put(cacheKey, respostaParaCache));
             }
         }
 
-        // 4. DEVOLVE A VITRINE (Sem encostar no Supabase do 2º vendedor em diante!)
+        // 4. DEVOLVE A VITRINE
         return new Response(JSON.stringify({ sucesso: true, dados: vitrineProdutos }), {
             headers: { 'Content-Type': 'application/json' }
         });
