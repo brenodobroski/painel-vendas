@@ -1827,6 +1827,29 @@ document.addEventListener('click', (e) => {
     }
 });
 
+window.atualizarMinhasSolicitacoes = async function() {
+    const btn = document.getElementById('btn-atualizar-solicitacoes');
+    const icone = btn?.querySelector('i');
+
+    if (btn) btn.disabled = true;
+    if (icone) icone.classList.add('fa-spin');
+
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const userId = session?.user?.id || window.userIdVendedor;
+        if (userId) {
+            await carregarMinhasSolicitacoes(userId);
+            const termoBusca = document.getElementById('input-busca-orcamento')?.value.trim();
+            if (termoBusca) window.filtrarMinhasSolicitacoes();
+        }
+    } catch (err) {
+        console.error("Erro ao atualizar solicitações:", err);
+    } finally {
+        if (icone) icone.classList.remove('fa-spin');
+        if (btn) btn.disabled = false;
+    }
+};
+
 // Nova função acionada pelo botão do HTML
 window.carregarMaisMinhasSolicitacoes = async function() {
     const btn = document.getElementById('btn-carregar-mais-solicitacoes');
