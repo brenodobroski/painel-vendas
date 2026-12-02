@@ -1210,6 +1210,71 @@ function encontrarFamiliaDoSku(sku) {
 // ==========================================
 // RENDERIZAÇÃO DA TABELA
 // ==========================================
+
+function converterNumeroBr(valor) {
+    if (typeof valor === 'number') return isNaN(valor) ? 0 : valor;
+    if (!valor) return 0;
+    const limpo = String(valor)
+        .replace(/[R$\s]/g, '')
+        .replace(/\.(?=\d{3}(?:,|$))/g, '')
+        .replace(',', '.');
+    const num = parseFloat(limpo);
+    return isNaN(num) ? 0 : num;
+}
+
+function extrairPrecosProduto(produto) {
+    if (!produto) return { avista: 0, parcelado: 0 };
+
+    const candidatosAvista = [
+        produto.preco_avista,
+        produto.precoAvista,
+        produto.preco,
+        produto.PRECO,
+        produto.preco_tabela,
+        produto.precoTabela,
+        produto.tabela,
+        produto.TABELA,
+        produto.valor,
+        produto.VALOR,
+        produto.preco_venda,
+        produto.preco_base,
+        produto.custo
+    ];
+
+    let avista = 0;
+    for (const val of candidatosAvista) {
+        const convertido = converterNumeroBr(val);
+        if (convertido > 0) {
+            avista = convertido;
+            break;
+        }
+    }
+
+    const candidatosParcelado = [
+        produto.preco_parcelado,
+        produto.precoParcelado,
+        produto.parcelado,
+        produto.PARCELADO,
+        produto.preco_prazo,
+        produto.valor_parcelado
+    ];
+
+    let parcelado = 0;
+    for (const val of candidatosParcelado) {
+        const convertido = converterNumeroBr(val);
+        if (convertido > 0) {
+            parcelado = convertido;
+            break;
+        }
+    }
+
+    if (parcelado === 0 && avista > 0) {
+        parcelado = avista * 1.05;
+    }
+
+    return { avista, parcelado };
+}
+
 window.popularTabela = function(listaItens, tbody, container) {
     if (!tbody) return;
     tbody.innerHTML = '';
@@ -1235,7 +1300,7 @@ window.popularTabela = function(listaItens, tbody, container) {
         const skuPrincipal = String(produto.sku || produto.SKU || '').trim();
         if (!skuPrincipal || skusJaRenderizados.has(skuPrincipal)) return;
 
-        // Agrupa os SKUs pertencentes à mesma família em familiasConfig
+        // Agrupa SKUs da mesma família definidos em familiasConfig
         const familiaInfo = encontrarFamiliaDoSku(skuPrincipal);
         let membrosFamilia = [produto];
 
@@ -1263,15 +1328,14 @@ window.popularTabela = function(listaItens, tbody, container) {
         const descricaoAtiva = itemAtivo.produto || itemAtivo.DESCRIÇÃO || '-';
         const trId = `linha-${prefixoTabela}-${idx}-${skuAtivo}`;
 
-        const precoAvistaInicial = parseFloat(itemAtivo.preco_avista || itemAtivo.precoAvista || itemAtivo.valor || 0);
-        const precoParceladoInicial = parseFloat(itemAtivo.preco_parcelado || itemAtivo.precoParcelado || (precoAvistaInicial * 1.05));
+        const { avista: precoAvistaInicial, parcelado: precoParceladoInicial } = extrairPrecosProduto(itemAtivo);
 
         const tr = document.createElement('tr');
         tr.id = trId;
         tr.className = 'bg-white border-b border-slate-200 transition-colors';
 
-        // Dropdown customizado com divs e borda azul na coluna SKU quando houver família
-       let htmlSku = skuAtivo;
+        // Seletor customizado com divs e borda azul na coluna SKU quando houver família
+        let htmlSku = skuAtivo;
         if (membrosFamilia.length > 1) {
             const optionsHtml = membrosFamilia.map((m, i) => {
                 const s = String(m.sku || m.SKU || '').trim();
@@ -1309,10 +1373,10 @@ window.popularTabela = function(listaItens, tbody, container) {
                 </div>
             </td>
             <td class="border px-2 py-2 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
-            <td class="border px-2 py-2 text-center font-mono font-bold text-slate-800 preco-avista-col">
+            <td class="border px-2 py-2 text-center font-mono font-bold text-slate-800 preco-avista-col" id="avista-${skuAtivo}" data-preco-avista="${skuAtivo}">
                 ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </td>
-            <td class="border px-2 py-2 text-center font-mono text-slate-600 preco-parcelado-col">
+            <td class="border px-2 py-2 text-center font-mono text-slate-600 preco-parcelado-col" id="parcelado-${skuAtivo}" data-preco-parcelado="${skuAtivo}">
                 ${precoParceladoInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </td>
         `;
