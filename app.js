@@ -871,8 +871,8 @@ async function executarCalculoSeguro() {
             btnFinalizar.onclick = null;
             if (window.testeHipoteseAtivo) {
                 btnFinalizar.disabled = false;
-                btnFinalizar.innerText = `Solicitar Aprovação (${marcaSelecionada})`;
-                btnFinalizar.className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-sm uppercase text-xs tracking-widest transition-colors cursor-pointer";
+                btnFinalizar.innerText = 'Solicitar Aprovação';
+                btnFinalizar.className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-md uppercase text-xs tracking-widest transition-colors cursor-pointer";
 
                 btnFinalizar.onclick = (e) => {
                     e.preventDefault();
@@ -880,11 +880,11 @@ async function executarCalculoSeguro() {
                 };
             } else {
                 btnFinalizar.disabled = false;
-                btnFinalizar.innerHTML = `Gerar Orçamento (<span id="btn-finalizar-marca">${marcaSelecionada}</span>)`;
-                btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-sm uppercase text-xs tracking-widest transition-colors cursor-pointer";
+                btnFinalizar.innerText = 'Gerar Orçamento';
+                btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-md uppercase text-xs tracking-widest transition-colors cursor-pointer";
 
                 btnFinalizar.onclick = async () => {
-                    const htmlAnterior = btnFinalizar.innerHTML;
+                    const textoAnterior = btnFinalizar.innerText;
                     btnFinalizar.innerText = "Registrando... Aguarde";
                     btnFinalizar.disabled = true;
                     const sucesso = await enviarSolicitacaoSupabase('aprovado');
@@ -892,7 +892,7 @@ async function executarCalculoSeguro() {
                         sessionStorage.setItem('orcamentoDados', JSON.stringify(window.dadosParaOrcamento));
                         window.open('orcamento.html', '_blank');
                     }
-                    btnFinalizar.innerHTML = htmlAnterior;
+                    btnFinalizar.innerText = textoAnterior;
                     btnFinalizar.disabled = false;
                 };
             }
@@ -926,8 +926,8 @@ function renderizarResumoVazio() {
     const btnFinalizar = document.getElementById('btn-finalizar');
     if (btnFinalizar) {
         btnFinalizar.disabled = true;
-        btnFinalizar.innerHTML = `Gerar Orçamento (<span id="btn-finalizar-marca">${marcaAtiva}</span>)`;
-        btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed uppercase text-xs tracking-widest";
+        btnFinalizar.innerText = 'Gerar Orçamento';
+        btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-md transition-all disabled:opacity-30 disabled:cursor-not-allowed uppercase text-xs tracking-widest";
     }
 }
 

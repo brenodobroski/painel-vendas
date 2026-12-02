@@ -33,7 +33,7 @@
     @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
     body { animation: pageFadeIn 0.25s ease-out; }
     .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button {
@@ -65,7 +65,7 @@
     <!-- Header Mobile -->
     <div class="md:hidden flex items-center justify-between bg-slate-950 text-white p-4 sticky top-0 z-40 shadow-md">
         <div class="flex items-center">
-            <img class="w-8 rounded-sm mr-3" src="./img/logo-site.jpg" alt="Logo Climario">
+            <img class="w-8 rounded-md mr-3" src="./img/logo-site.jpg" alt="Logo Climario">
             <span class="font-bold text-lg tracking-tight">Climario <span class="text-slate-500 text-sm">Multi</span></span>
         </div>
         <button onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white focus:outline-none">
@@ -92,17 +92,17 @@
             </div>
             
             <nav class="flex-1 py-3 space-y-0.5 overflow-y-auto custom-scrollbar overflow-x-hidden">
-                <button onclick="mudarAba('simulador')" id="btn-aba-simulador" title="Novo Orçamento" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium border-l-2 rounded-r-sm transition-colors border-blue-400 bg-slate-800 text-slate-200">
+                <button onclick="mudarAba('simulador')" id="btn-aba-simulador" title="Novo Orçamento" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium border-l-2 rounded-r-md transition-colors border-blue-400 bg-slate-800 text-slate-200">
                     <i class="fas fa-chart-bar flex-shrink-0 w-4 text-center"></i>
                     <span class="nav-text whitespace-nowrap">Novo Orçamento</span>
                 </button>
 
-                <button onclick="mudarAba('solicitacoes')" id="btn-aba-solicitacoes" title="Minhas Solicitações" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-sm transition-colors">
+                <button onclick="mudarAba('solicitacoes')" id="btn-aba-solicitacoes" title="Minhas Solicitações" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-md transition-colors">
                     <i class="fas fa-clipboard-list flex-shrink-0 w-4 text-center"></i>
                     <span class="nav-text whitespace-nowrap">Minhas Solicitações</span>
                 </button>
 
-                <button onclick="mudarAba('catalogos')" id="btn-aba-catalogos" title="Catálogos" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-sm transition-colors">
+                <button onclick="mudarAba('catalogos')" id="btn-aba-catalogos" title="Catálogos" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-md transition-colors">
                     <i class="fas fa-book-open flex-shrink-0 w-4 text-center"></i>
                     <span class="nav-text whitespace-nowrap">Catálogos</span>
                 </button>
@@ -110,17 +110,17 @@
 
             <div class="p-3 border-t border-slate-800 bg-slate-950 overflow-hidden">
                 <div class="flex items-center gap-3 mb-4 px-1">
-                    <div class="w-10 h-10 rounded-sm bg-slate-800 flex items-center justify-center font-bold text-sm text-white flex-shrink-0 shadow-inner" id="perfil-iniciais">--</div>
+                    <div class="w-10 h-10 rounded-md bg-slate-800 flex items-center justify-center font-bold text-sm text-white flex-shrink-0 shadow-inner" id="perfil-iniciais">--</div>
                     <div class="profile-info overflow-hidden min-w-0">
                         <p class="text-sm font-bold text-white truncate" id="perfil-nome">Carregando...</p>
                         <p class="text-[10px] text-slate-500 truncate" id="perfil-email">Aguarde</p>
                     </div>
                 </div>
-                <button id="btn-meu-perfil" onclick="abrirModalPerfil()" title="Meu Perfil" class="w-full flex items-center gap-4 px-3 py-2 rounded-sm text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors group mb-1">
+                <button id="btn-meu-perfil" onclick="abrirModalPerfil()" title="Meu Perfil" class="w-full flex items-center gap-4 px-3 py-2 rounded-md text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors group mb-1">
                     <i class="fas fa-id-card text-lg flex-shrink-0 w-6 text-center"></i>
                     <span class="nav-text whitespace-nowrap">Meu Perfil</span>
                 </button>
-                <button id="btn-logout" title="Sair do Sistema" class="w-full flex items-center gap-4 px-3 py-2 rounded-sm text-xs font-medium text-red-400 hover:bg-red-950/20 transition-colors group">
+                <button id="btn-logout" title="Sair do Sistema" class="w-full flex items-center gap-4 px-3 py-2 rounded-md text-xs font-medium text-red-400 hover:bg-red-950/20 transition-colors group">
                     <i class="fas fa-sign-out-alt text-lg flex-shrink-0 w-6 text-center"></i>
                     <span class="nav-text whitespace-nowrap">Sair do Sistema</span>
                 </button>
@@ -138,26 +138,28 @@
                         <p id="subtitulo-pagina" class="text-slate-500 text-xs font-medium mt-1">Compare cotações entre marcas e gere o orçamento da opção escolhida.</p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-                        <button id="btn-reabrir-avisos" onclick="forcarExibicaoAvisos()" class="hidden bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3.5 py-2 rounded-sm text-xs font-bold transition-all flex items-center justify-center relative">
+                    <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                        <button id="btn-reabrir-avisos" onclick="forcarExibicaoAvisos()" class="hidden bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3.5 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center relative">
                             <i class="fas fa-bell mr-1.5"></i> Avisos
                             <span id="badge-avisos" class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
                         </button>
 
-                        <!-- Controles do Simulador (Seletor Compacto + Limpar Todas) -->
-                        <div id="controles-header-simulador" class="flex items-center gap-2.5 w-full sm:w-auto">
-                            <!-- Seletor Compacto Geral | Individual -->
-                            <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-sm border border-slate-300" title="Define se Desconto, RT e Frete são iguais para todas as marcas ou individuais por aba">
-                                <button type="button" id="btn-modo-geral" onclick="alternarModoParametros('geral')" class="px-3 py-1.5 text-xs font-bold rounded-sm bg-white text-blue-700 shadow-xs transition-all whitespace-nowrap">
-                                    Geral
-                                </button>
-                                <button type="button" id="btn-modo-individual" onclick="alternarModoParametros('individual')" class="px-3 py-1.5 text-xs font-bold rounded-sm text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-                                    Individual
-                                </button>
+                        <!-- Controles do Simulador (Desconto: Geral | Individual + Limpar Todas) -->
+                        <div id="controles-header-simulador" class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-600">Desconto:</span>
+                                <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-md border border-slate-300">
+                                    <button type="button" id="btn-modo-geral" onclick="alternarModoParametros('geral')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-white text-blue-700 shadow-xs transition-all whitespace-nowrap">
+                                        Geral
+                                    </button>
+                                    <button type="button" id="btn-modo-individual" onclick="alternarModoParametros('individual')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+                                        Individual
+                                    </button>
+                                </div>
                             </div>
                             <input type="hidden" id="modo-desconto" value="geral">
 
-                            <button id="btn-limpar-todas" onclick="confirmarLimparTodasMarcas()" class="flex-1 sm:flex-initial bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-red-700 hover:bg-red-50 px-3.5 py-2 rounded-sm text-xs font-bold transition-all flex items-center justify-center whitespace-nowrap">
+                            <button id="btn-limpar-todas" onclick="confirmarLimparTodasMarcas()" class="flex-1 sm:flex-initial bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-red-700 hover:bg-red-50 px-3.5 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center whitespace-nowrap">
                                 <i class="fas fa-eraser mr-1.5"></i> <span id="texto-limpar-todas">Limpar Todas as Marcas</span>
                             </button>
                         </div>
@@ -165,31 +167,31 @@
                 </div>
 
                 <!-- Box Aviso Sistema -->
-                <div id="box-aviso-sistema" class="hidden bg-amber-50 border border-amber-200 rounded-sm overflow-hidden">
+                <div id="box-aviso-sistema" class="hidden bg-amber-50 border border-amber-200 rounded-md overflow-hidden">
                     <div class="bg-amber-100 px-4 py-2 border-b border-amber-200 flex items-center gap-2">
                         <i class="fas fa-bullhorn text-amber-600"></i>
                         <h3 class="text-sm font-bold text-amber-800">Avisos</h3>
                     </div>
-                    <div id="texto-aviso-sistema" class="p-4 text-sm text-amber-900 flex flex-col gap-3 [&_img]:max-w-full [&_img]:rounded-sm [&_img]:shadow-sm [&_img]:mx-auto"></div>
+                    <div id="texto-aviso-sistema" class="p-4 text-sm text-amber-900 flex flex-col gap-3 [&_img]:max-w-full [&_img]:rounded-md [&_img]:shadow-sm [&_img]:mx-auto"></div>
                 </div>
 
                 <!-- SEÇÃO 1: SIMULADOR MULTI-MARCA -->
                 <section id="secao-simulador" class="block space-y-5">
                     
                     <!-- CARD SUPERIOR DE PARÂMETROS (Visível apenas no modo Geral; some completamente no modo Individual) -->
-                    <div id="card-parametros-topo" class="bg-white border border-slate-200 rounded-sm p-4 sm:p-5">
+                    <div id="card-parametros-topo" class="bg-white border border-slate-200 rounded-md p-4 sm:p-5">
                         <div id="slot-parametros-topo">
                             <div id="bloco-parametros-comerciais" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                                 
                                 <!-- Desconto -->
                                 <div>
-                                    <label id="label-campo-desconto" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Desconto</label>
+                                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Desconto</label>
                                     <div class="relative w-full custom-dropdown" id="dropdown-input-desconto">
-                                        <button type="button" id="btn-input-desconto" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-desconto')">
+                                        <button type="button" id="btn-input-desconto" class="w-full bg-white border border-slate-300 rounded-md py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-desconto')">
                                             <span id="texto-input-desconto" class="truncate pr-2 text-left">0%</span>
                                             <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-desconto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                         </button>
-                                        <div id="lista-input-desconto" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                        <div id="lista-input-desconto" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
                                             <ul class="py-1 text-sm text-slate-700 font-bold">
                                                 <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-100 text-slate-600" data-value="0">0% (Tabela)</li>
                                                 <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="22">22%</li>
@@ -208,13 +210,13 @@
 
                                 <!-- RT -->
                                 <div>
-                                    <label id="label-campo-rt" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">RT</label>
+                                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">RT</label>
                                     <div class="relative w-full custom-dropdown" id="dropdown-input-rt">
-                                        <button type="button" id="btn-input-rt" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-rt')">
+                                        <button type="button" id="btn-input-rt" class="w-full bg-white border border-slate-300 rounded-md py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-rt')">
                                             <span id="texto-input-rt" class="truncate pr-2 text-left">0%</span>
                                             <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-rt" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                         </button>
-                                        <div id="lista-input-rt" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                        <div id="lista-input-rt" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
                                             <ul class="py-1 text-sm text-slate-700 font-bold">
                                                 <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="0">0%</li>
                                                 <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="1">1%</li>
@@ -235,14 +237,14 @@
 
                                 <!-- Destino (UF) + % do Frete -->
                                 <div>
-                                    <label id="label-campo-frete" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Destino (Frete)</label>
+                                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Destino / Frete</label>
                                     <div class="flex items-stretch gap-2">
                                         <div class="relative flex-1 custom-dropdown" id="dropdown-select-uf">
-                                            <button type="button" id="btn-select-uf" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('select-uf')">
+                                            <button type="button" id="btn-select-uf" class="w-full bg-white border border-slate-300 rounded-md py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('select-uf')">
                                                 <span id="texto-select-uf" class="truncate pr-2">SP</span>
                                                 <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-select-uf" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                             </button>
-                                            <div id="lista-select-uf" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                            <div id="lista-select-uf" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
                                                 <ul class="py-1 text-sm text-slate-700 font-bold">
                                                     <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="SP"><span>SP</span><span class="text-xs text-slate-400">3,0%</span></li>
                                                     <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="PR"><span>PR</span><span class="text-xs text-slate-400">3,5%</span></li>
@@ -275,7 +277,7 @@
                                             </div>
                                             <input type="hidden" id="select-uf" value="3.0" onchange="atualizarIndicadorFrete(); aoAlterarParametroComercial();">
                                         </div>
-                                        <div class="bg-slate-100 border border-slate-300 rounded-sm px-3 flex items-center gap-1.5 whitespace-nowrap" title="Percentual de frete aplicado ao destino">
+                                        <div class="bg-slate-100 border border-slate-300 rounded-md px-3 flex items-center gap-1.5 whitespace-nowrap" title="Percentual de frete aplicado ao destino">
                                             <i class="fas fa-truck text-slate-500 text-xs"></i>
                                             <span class="text-xs font-medium text-slate-500">Frete:</span>
                                             <span id="badge-percentual-frete" class="text-sm font-mono font-bold text-slate-800">3,0%</span>
@@ -288,47 +290,47 @@
                     </div>
 
                     <!-- ABAS DAS MARCAS -->
-                    <div class="bg-white border border-slate-200 rounded-sm">
+                    <div class="bg-white border border-slate-200 rounded-md">
                         <div class="border-b border-slate-200 bg-slate-100/70 px-2 pt-2 flex items-center gap-1 overflow-x-auto custom-scrollbar" id="barra-abas-marcas" role="tablist">
-                            <button type="button" onclick="selecionarMarcaAba('SAMSUNG')" data-marca="SAMSUNG" class="tab-marca active flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-x border-blue-700 border-x-slate-200 bg-white text-blue-700 rounded-t-sm whitespace-nowrap transition-all -mb-px">
+                            <button type="button" onclick="selecionarMarcaAba('SAMSUNG')" data-marca="SAMSUNG" class="tab-marca active flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-x border-blue-700 border-x-slate-200 bg-white text-blue-700 rounded-t-md whitespace-nowrap transition-all -mb-px">
                                 <span>SAMSUNG</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('LG')" data-marca="LG" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('LG')" data-marca="LG" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>LG</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('LG BI')" data-marca="LG BI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('LG BI')" data-marca="LG BI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>LG BI</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('MIDEA')" data-marca="MIDEA" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('MIDEA')" data-marca="MIDEA" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>MIDEA</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('GREE')" data-marca="GREE" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('GREE')" data-marca="GREE" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>GREE</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('ELGIN')" data-marca="ELGIN" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('ELGIN')" data-marca="ELGIN" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>ELGIN</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('DAIKIN')" data-marca="DAIKIN" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('DAIKIN')" data-marca="DAIKIN" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>DAIKIN</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('DAIKIN BI')" data-marca="DAIKIN BI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('DAIKIN BI')" data-marca="DAIKIN BI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>DAIKIN BI R-32</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('DAIKIN TRI')" data-marca="DAIKIN TRI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('DAIKIN TRI')" data-marca="DAIKIN TRI" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>DAIKIN TRI R-32</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
-                            <button type="button" onclick="selecionarMarcaAba('FUJITSU')" data-marca="FUJITSU" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-sm whitespace-nowrap transition-all">
+                            <button type="button" onclick="selecionarMarcaAba('FUJITSU')" data-marca="FUJITSU" class="tab-marca flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide border-t-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-t-md whitespace-nowrap transition-all">
                                 <span>FUJITSU</span>
-                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-sm">0</span>
+                                <span class="badge-qtd-marca hidden bg-blue-100 text-blue-800 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">0</span>
                             </button>
                         </div>
                         <input type="hidden" id="marca-condensadora" value="SAMSUNG">
@@ -336,19 +338,15 @@
                         <!-- ÁREA INTERNA DA MARCA SELECIONADA -->
                         <div class="p-4 sm:p-6">
                             
-                            <!-- Sub-cabeçalho da Marca Ativa + Botão Limpar Marca -->
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-                                <div class="flex items-center gap-3">
-                                    <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider" id="label-marca-ativa">SAMSUNG</span>
-                                    <span class="text-xs text-slate-500">Configure os equipamentos e condições comerciais desta marca</span>
-                                </div>
-                                <button type="button" onclick="limparMarcaAtual()" class="self-start sm:self-auto text-xs font-medium text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 bg-slate-50 hover:bg-red-50 px-3 py-1.5 rounded-sm transition-colors flex items-center gap-1.5">
-                                    <i class="fas fa-undo-alt text-[11px]"></i> Limpar Marca
+                            <!-- Linha Superior da Marca: Parâmetros Individuais (quando ativo) + Botão Limpar Marca -->
+                            <div id="barra-topo-interna-marca" class="flex flex-col lg:flex-row lg:items-center justify-end gap-3 mb-5">
+                                <!-- SLOT INTERNO DA MARCA (Recebe Desconto, RT e Destino/Frete no modo Individual) -->
+                                <div id="slot-parametros-marca" class="hidden flex-1 bg-slate-50 border border-blue-200/80 rounded-md p-4"></div>
+
+                                <button type="button" onclick="limparMarcaAtual()" class="self-end lg:self-center shrink-0 text-xs font-bold text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 bg-slate-50 hover:bg-red-50 px-3.5 py-2.5 rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                                    <i class="fas fa-eraser text-xs"></i> Limpar Marca
                                 </button>
                             </div>
-
-                            <!-- SLOT INTERNO DA MARCA (Recebe Desconto, RT e UF+Frete no modo Individual) -->
-                            <div id="slot-parametros-marca" class="hidden mb-6 bg-slate-50 border border-blue-200/80 rounded-sm p-4"></div>
 
                             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                 
@@ -356,19 +354,19 @@
                                 <div class="lg:col-span-2 space-y-6">
                                     
                                     <!-- Bloco 1: Condensadoras -->
-                                    <div class="border border-slate-200 rounded-sm p-4">
+                                    <div class="border border-slate-200 rounded-md p-4">
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                             <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                                <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded-sm flex items-center justify-center text-xs">1</span>
+                                                <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded-md flex items-center justify-center text-xs">1</span>
                                                 Condensadoras
                                             </h3>
                                             <div class="relative w-full sm:w-64">
                                                 <i class="fas fa-search text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                                <input type="text" id="filtro-condensadoras" onkeyup="filtrarTabelaEquipamentos('corpo-tabela', this.value)" placeholder="Filtrar BTU, SKU ou modelo..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-sm outline-none focus:border-blue-500">
+                                                <input type="text" id="filtro-condensadoras" onkeyup="filtrarTabelaEquipamentos('corpo-tabela', this.value)" placeholder="Filtrar BTU, SKU ou modelo..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-md outline-none focus:border-blue-500">
                                             </div>
                                         </div>
 
-                                        <div id="container-tabela" class="border border-slate-200 rounded-sm overflow-hidden bg-slate-50">
+                                        <div id="container-tabela" class="border border-slate-200 rounded-md overflow-hidden bg-slate-50">
                                             <div class="max-h-64 overflow-y-auto overflow-x-auto custom-scrollbar">
                                                 <table class="w-full text-left text-xs sm:text-sm border-collapse whitespace-nowrap">
                                                     <thead class="bg-slate-100 text-slate-600 font-bold border-b sticky top-0 z-10">
@@ -388,19 +386,19 @@
                                     </div>
 
                                     <!-- Bloco 2: Evaporadoras -->
-                                    <div id="card-evaporadoras" class="border border-slate-200 rounded-sm p-4 transition-all">
+                                    <div id="card-evaporadoras" class="border border-slate-200 rounded-md p-4 transition-all">
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                             <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                                <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded-sm flex items-center justify-center text-xs">2</span>
+                                                <span class="bg-blue-100 text-blue-700 w-6 h-6 rounded-md flex items-center justify-center text-xs">2</span>
                                                 Evaporadoras
                                             </h3>
                                             <div class="relative w-full sm:w-64">
                                                 <i class="fas fa-search text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                                <input type="text" id="filtro-evaporadoras" onkeyup="filtrarTabelaEquipamentos('corpo-tabela-evap', this.value)" placeholder="Filtrar Hi-Wall, Cassete, BTU..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-sm outline-none focus:border-blue-500">
+                                                <input type="text" id="filtro-evaporadoras" onkeyup="filtrarTabelaEquipamentos('corpo-tabela-evap', this.value)" placeholder="Filtrar Hi-Wall, Cassete, BTU..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-md outline-none focus:border-blue-500">
                                             </div>
                                         </div>
 
-                                        <div id="container-tabela-evap" class="border border-slate-200 rounded-sm overflow-hidden">
+                                        <div id="container-tabela-evap" class="border border-slate-200 rounded-md overflow-hidden">
                                             <div class="max-h-80 overflow-y-auto overflow-x-auto custom-scrollbar">
                                                 <table class="w-full text-left text-xs sm:text-sm border-collapse whitespace-nowrap">
                                                     <thead class="bg-slate-100 text-slate-600 font-bold border-b sticky top-0 z-10">
@@ -422,13 +420,9 @@
 
                                 <!-- COLUNA DIREITA: RESUMO DA COTAÇÃO DA MARCA ATIVA -->
                                 <div class="lg:col-span-1">
-                                    <div class="bg-slate-50/60 border border-slate-200 rounded-sm p-4 sm:p-5 sticky top-6 border-t-4 border-t-blue-700">
+                                    <div class="bg-slate-50/60 border border-slate-200 rounded-md p-4 sm:p-5 sticky top-6 border-t-4 border-t-blue-700">
                                         <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
                                             <h3 class="text-base font-bold text-slate-800">Resumo — <span id="resumo-nome-marca" class="text-blue-700">SAMSUNG</span></h3>
-                                            <div class="flex items-center gap-1.5">
-                                                <span id="badge-desconto-ativo" class="text-[11px] font-mono font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-sm">Desc: 0%</span>
-                                                <span id="badge-rt-ativo" class="text-[11px] font-mono font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-sm">RT: 0%</span>
-                                            </div>
                                         </div>
                                         
                                         <!-- Lista de Itens Selecionados da Marca -->
@@ -438,7 +432,7 @@
 
                                         <!-- Capacidade & Simultaneidade -->
                                         <div class="space-y-2 mb-5 border-t border-slate-200 pt-4">
-                                            <div class="space-y-1.5 mb-3 text-slate-600 bg-white p-3 rounded-sm border border-slate-200">
+                                            <div class="space-y-1.5 mb-3 text-slate-600 bg-white p-3 rounded-md border border-slate-200">
                                                 <div class="flex justify-between items-center">
                                                     <span class="text-[11px] uppercase font-bold text-slate-500">Capacidade Condensadoras:</span>
                                                     <span id="resumo-btu-cond" class="text-xs font-mono font-bold text-slate-600">0 BTUs</span>
@@ -471,24 +465,24 @@
                                         </div>
 
                                         <!-- Botão Gerar Orçamento -->
-                                        <button id="btn-finalizar" disabled class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed uppercase text-xs tracking-widest">
-                                            Gerar Orçamento (<span id="btn-finalizar-marca">SAMSUNG</span>)
+                                        <button id="btn-finalizar" disabled class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-md transition-all disabled:opacity-30 disabled:cursor-not-allowed uppercase text-xs tracking-widest">
+                                            Gerar Orçamento
                                         </button>
 
                                         <!-- Negociação / Valor Alvo -->
-                                        <div id="container-teste-hipotese" class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-sm hidden">
+                                        <div id="container-teste-hipotese" class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md hidden">
                                             <h3 class="text-xs font-bold text-blue-800 mb-2"><i class="fas fa-calculator mr-1"></i> Negociação (Valor Alvo)</h3>
                                             <div class="flex flex-col sm:flex-row gap-2 items-end">
                                                 <div class="flex-1 w-full sm:w-auto">
                                                     <div class="flex">
-                                                        <select id="tipo-alvo-hipotese" class="p-2 sm:p-1.5 text-xs border border-blue-200 border-r-0 rounded-none outline-none focus:border-blue-500 font-bold bg-white text-slate-700 cursor-pointer">
+                                                        <select id="tipo-alvo-hipotese" class="p-2 sm:p-1.5 text-xs border border-blue-200 border-r-0 rounded-l-md outline-none focus:border-blue-500 font-bold bg-white text-slate-700 cursor-pointer">
                                                             <option value="avista">À Vista</option>
                                                             <option value="parcelado">Até 10x</option>
                                                         </select>
-                                                        <input type="number" id="input-evidencia" class="w-full p-2 sm:p-1.5 text-sm border border-blue-200 rounded-none outline-none focus:border-blue-500 font-medium" placeholder="Ex: 8500.00">
+                                                        <input type="number" id="input-evidencia" class="w-full p-2 sm:p-1.5 text-sm border border-blue-200 rounded-r-md outline-none focus:border-blue-500 font-medium" placeholder="Ex: 8500.00">
                                                     </div>
                                                 </div>
-                                                <button onclick="fazerTesteHipotese()" class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white font-medium py-2 sm:py-1.5 px-3 rounded-sm text-xs transition-colors">
+                                                <button onclick="fazerTesteHipotese()" class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white font-medium py-2 sm:py-1.5 px-3 rounded-md text-xs transition-colors">
                                                     Calcular
                                                 </button>
                                             </div>
@@ -506,9 +500,9 @@
                 <section id="secao-solicitacoes" class="hidden space-y-6">
                     <style>
                         .gv-dropdown { position: relative; }
-                        .gv-btn { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; font-size:13px; font-weight:600; color:#334155; outline:none; transition:border-color .15s; }
+                        .gv-btn { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:10px 12px; background:#fff; border:1px solid #cbd5e1; border-radius:0.375rem; font-size:13px; font-weight:600; color:#334155; outline:none; transition:border-color .15s; }
                         .gv-btn:hover { border-color:#3b82f6; }
-                        .gv-lista { display:none; position:absolute; z-index:60; top:100%; left:0; width:100%; min-width:240px; background:#fff; border:1px solid #cbd5e1; box-shadow:0 10px 25px rgba(0,0,0,.15); max-height:260px; overflow-y:auto; }
+                        .gv-lista { display:none; position:absolute; z-index:60; top:100%; left:0; width:100%; min-width:240px; background:#fff; border:1px solid #cbd5e1; border-radius:0.375rem; box-shadow:0 10px 25px rgba(0,0,0,.15); max-height:260px; overflow-y:auto; }
                         .gv-lista.aberto { display:block; }
                         .gv-item { padding:9px 12px; font-size:12px; color:#334155; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #f1f5f9; }
                         .gv-item:hover { background:#eff6ff; }
@@ -531,14 +525,14 @@
                             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                                 <i class="fas fa-search text-slate-400"></i>
                             </div>
-                            <input type="text" id="input-busca-orcamento" onkeyup="filtrarMinhasSolicitacoes()" class="bg-white border border-slate-300 text-slate-900 text-sm font-medium rounded-sm focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-3 transition-colors outline-none" placeholder="Buscar Nº do Orçamento...">
+                            <input type="text" id="input-busca-orcamento" onkeyup="filtrarMinhasSolicitacoes()" class="bg-white border border-slate-300 text-slate-900 text-sm font-medium rounded-md focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-3 transition-colors outline-none" placeholder="Buscar Nº do Orçamento...">
                         </div>
                     </div>
 
                     <div id="corpo-minhas-solicitacoes" class="flex flex-col gap-2"></div>
 
                     <div class="flex justify-center pt-2">
-                        <button id="btn-carregar-mais-solicitacoes" onclick="carregarMaisMinhasSolicitacoes()" class="hidden bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 px-6 py-2 rounded-sm text-xs font-medium transition-colors flex items-center gap-2">
+                        <button id="btn-carregar-mais-solicitacoes" onclick="carregarMaisMinhasSolicitacoes()" class="hidden bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 px-6 py-2 rounded-md text-xs font-medium transition-colors flex items-center gap-2">
                             <i class="fas fa-chevron-down"></i> Carregar mais antigos
                         </button>
                     </div>
@@ -560,24 +554,24 @@
 
     <!-- Modais -->
     <div id="modal-solicitacao" class="fixed inset-0 bg-slate-900 bg-opacity-50 z-50 hidden flex justify-center items-center backdrop-blur-sm px-4">
-        <div class="bg-white rounded-sm shadow-xl w-full max-w-md p-6 relative">
+        <div class="bg-white rounded-md shadow-xl w-full max-w-md p-6 relative">
             <button onclick="fecharModalSolicitacao()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 transition-colors text-2xl font-medium leading-none outline-none">&times;</button>
             <h2 class="text-lg font-bold text-slate-800 mb-1">Solicitar Desconto Especial</h2>
             <p class="text-xs text-slate-500 mb-4">Esta cotação será enviada para aprovação</p>
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Motivo / Concorrente <span class="text-red-500">*</span></label>
-                    <textarea id="input-motivo-solicitacao" rows="3" class="w-full border border-slate-300 rounded-sm p-2 text-sm outline-none focus:border-blue-500"></textarea>
+                    <textarea id="input-motivo-solicitacao" rows="3" class="w-full border border-slate-300 rounded-md p-2 text-sm outline-none focus:border-blue-500"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Evidências (PDF ou Imagem)</label>
-                    <div class="border border-dashed border-slate-300 rounded-sm p-4 text-center hover:bg-slate-50 transition-colors cursor-pointer" onclick="document.getElementById('input-arquivo-solicitacao').click()">
+                    <div class="border border-dashed border-slate-300 rounded-md p-4 text-center hover:bg-slate-50 transition-colors cursor-pointer" onclick="document.getElementById('input-arquivo-solicitacao').click()">
                         <i class="fas fa-cloud-upload-alt text-2xl text-slate-400 mb-2"></i>
                         <p id="nome-arquivo-selecionado" class="text-xs text-slate-500 font-medium">Clique para anexar arquivo</p>
                         <input type="file" id="input-arquivo-solicitacao" class="hidden" accept=".pdf, image/*" multiple onchange="mostrarNomeArquivo(this)">
                     </div>
                 </div>
-                <button id="btn-enviar-solicitacao" onclick="enviarSolicitacaoSupabase()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-sm uppercase text-sm mt-2 transition-colors">
+                <button id="btn-enviar-solicitacao" onclick="enviarSolicitacaoSupabase()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-md uppercase text-sm mt-2 transition-colors">
                     Enviar para Aprovação
                 </button>
             </div>
@@ -585,22 +579,22 @@
     </div>
 
     <div id="modal-motivo-reprovacao" class="fixed inset-0 bg-slate-900 bg-opacity-50 z-50 hidden flex justify-center items-center backdrop-blur-sm px-4">
-        <div class="bg-white rounded-sm shadow-xl w-full max-w-sm p-6 relative">
+        <div class="bg-white rounded-md shadow-xl w-full max-w-sm p-6 relative">
             <button onclick="document.getElementById('modal-motivo-reprovacao').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-2xl font-medium outline-none">&times;</button>
             <h2 class="text-lg font-bold text-red-600 mb-2 border-b border-slate-100 pb-2"><i class="fas fa-times-circle"></i> Solicitação Reprovada</h2>
             <p class="text-sm font-medium text-slate-700 mt-4">Justificativa:</p>
-            <p id="texto-motivo-reprovacao" class="text-sm text-slate-600 mt-2 bg-red-50 p-4 rounded-sm border border-red-100 italic font-medium"></p>
-            <button onclick="document.getElementById('modal-motivo-reprovacao').classList.add('hidden')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 rounded-sm mt-6 text-sm transition-colors">
+            <p id="texto-motivo-reprovacao" class="text-sm text-slate-600 mt-2 bg-red-50 p-4 rounded-md border border-red-100 italic font-medium"></p>
+            <button onclick="document.getElementById('modal-motivo-reprovacao').classList.add('hidden')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 rounded-md mt-6 text-sm transition-colors">
                 Entendido
             </button>
         </div>
     </div>
 
     <div id="modal-aviso-global" class="fixed inset-0 z-[999] bg-slate-900/80 backdrop-blur-sm hidden flex justify-center items-center p-2 sm:p-4">
-        <div class="bg-white rounded-sm shadow-2xl w-full md:w-auto max-w-5xl overflow-hidden transform transition-all scale-95 opacity-0 flex flex-col md:flex-row max-h-[90vh]" id="modal-aviso-content">
+        <div class="bg-white rounded-md shadow-2xl w-full md:w-auto max-w-5xl overflow-hidden transform transition-all scale-95 opacity-0 flex flex-col md:flex-row max-h-[90vh]" id="modal-aviso-content">
             <div id="aviso-imagem-container" class="hidden w-full md:w-auto relative bg-slate-50 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-100 flex-shrink-0">
                 <img id="aviso-imagem" src="" alt="Aviso" class="w-full md:w-auto h-auto max-h-[45vh] md:max-h-[85vh] object-contain">
-                <button id="aviso-btn-download" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-sm text-xs font-medium flex items-center gap-2 transition z-10 whitespace-nowrap">
+                <button id="aviso-btn-download" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-md text-xs font-medium flex items-center gap-2 transition z-10 whitespace-nowrap">
                     <i class="fas fa-download"></i> Baixar Imagem
                 </button>
             </div>
@@ -613,10 +607,10 @@
                 </div>
                 <div class="mt-auto pt-6 border-t border-slate-100">
                     <label class="flex items-center gap-3 mb-5 cursor-pointer select-none group">
-                        <input type="checkbox" id="checkbox-nao-mostrar-hoje" class="w-5 h-5 text-blue-600 rounded-sm border-slate-300 focus:ring-blue-500 cursor-pointer transition">
+                        <input type="checkbox" id="checkbox-nao-mostrar-hoje" class="w-5 h-5 text-blue-600 rounded-md border-slate-300 focus:ring-blue-500 cursor-pointer transition">
                         <span class="text-sm font-bold text-slate-500 group-hover:text-slate-700 transition">Não mostrar este aviso novamente hoje</span>
                     </label>
-                    <button id="btn-acao-aviso" onclick="window.processarFechamentoAviso()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-4 rounded-sm uppercase text-sm tracking-widest transition-colors active:scale-[0.98]">
+                    <button id="btn-acao-aviso" onclick="window.processarFechamentoAviso()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-4 rounded-md uppercase text-sm tracking-widest transition-colors active:scale-[0.98]">
                         Próximo Aviso ➔
                     </button>
                 </div>
@@ -671,7 +665,6 @@
                 btnAtivo.classList.add('border-blue-400', 'bg-slate-800', 'text-slate-200');
             }
 
-            // Mostra os controles do simulador no topo apenas na aba Novo Orçamento
             const controlesSimulador = document.getElementById('controles-header-simulador');
             if (controlesSimulador) {
                 controlesSimulador.classList.toggle('hidden', aba !== 'simulador');
@@ -689,25 +682,6 @@
             if (window.innerWidth < 768) toggleMobileMenu();
             if (aba === 'catalogos' && typeof window.carregarCatalogosDoBanco === 'function') {
                 window.carregarCatalogosDoBanco();
-            }
-        }
-
-        function atualizarRotulosParametros() {
-            const modo = document.getElementById('modo-desconto').value;
-            const marcaAtiva = document.getElementById('marca-condensadora').value;
-
-            const lblDesc = document.getElementById('label-campo-desconto');
-            const lblRt = document.getElementById('label-campo-rt');
-            const lblFrete = document.getElementById('label-campo-frete');
-
-            if (modo === 'individual') {
-                lblDesc.innerText = `Desconto (${marcaAtiva})`;
-                lblRt.innerText = `RT (${marcaAtiva})`;
-                lblFrete.innerText = `Destino / Frete (${marcaAtiva})`;
-            } else {
-                lblDesc.innerText = 'Desconto';
-                lblRt.innerText = 'RT';
-                lblFrete.innerText = 'Destino (Frete)';
             }
         }
 
@@ -729,10 +703,9 @@
             document.getElementById('texto-select-uf').innerText = params.uf;
 
             atualizarIndicadorFrete();
-            sincronizarBadgesResumo();
         };
 
-        // Move o bloco inteiro (Desconto + RT + Destino/Frete) e some com o card superior no modo Individual
+        // Move o bloco inteiro (Desconto + RT + Destino/Frete) e oculta o card superior no modo Individual
         function alternarModoParametros(modo) {
             document.getElementById('modo-desconto').value = modo;
 
@@ -742,6 +715,7 @@
             const blocoParametros = document.getElementById('bloco-parametros-comerciais');
             const slotTopo = document.getElementById('slot-parametros-topo');
             const slotMarca = document.getElementById('slot-parametros-marca');
+            const barraInterna = document.getElementById('barra-topo-interna-marca');
             const marcaAtiva = document.getElementById('marca-condensadora').value;
 
             const estadoAtual = {
@@ -760,6 +734,8 @@
                 slotTopo.appendChild(blocoParametros);
                 slotMarca.classList.add('hidden');
                 cardTopo.classList.remove('hidden');
+                barraInterna.classList.add('justify-end');
+                barraInterna.classList.remove('justify-between');
 
                 MARCAS_SISTEMA.forEach(m => {
                     window.parametrosPorMarca[m] = { ...estadoAtual };
@@ -774,15 +750,15 @@
                     window.parametrosPorMarca[m] = { ...estadoAtual };
                 });
 
-                // Move os 3 campos para DENTRO da marca e oculta totalmente o card de cima
                 slotMarca.appendChild(blocoParametros);
                 slotMarca.classList.remove('hidden');
                 cardTopo.classList.add('hidden');
+                barraInterna.classList.remove('justify-end');
+                barraInterna.classList.add('justify-between');
 
                 window.aplicarParametrosNaUI(window.parametrosPorMarca[marcaAtiva]);
             }
 
-            atualizarRotulosParametros();
             if (typeof window.atualizarResumo === 'function') window.atualizarResumo();
         }
 
@@ -805,16 +781,7 @@
                 window.parametrosPorMarca[marcaAtiva] = { ...atual };
             }
 
-            sincronizarBadgesResumo();
             if (typeof window.atualizarResumo === 'function') window.atualizarResumo();
-        }
-
-        function sincronizarBadgesResumo() {
-            const desc = parseFloat(document.getElementById('input-desconto').value) || 0;
-            const rt = parseFloat(document.getElementById('input-rt').value) || 0;
-            const descFmt = Number.isInteger(desc) ? `${desc}%` : `${desc.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
-            document.getElementById('badge-desconto-ativo').innerText = `Desc: ${descFmt}`;
-            document.getElementById('badge-rt-ativo').innerText = `RT: ${rt}%`;
         }
 
         function selecionarMarcaAba(marca) {
@@ -832,17 +799,13 @@
             const inputMarca = document.getElementById('marca-condensadora');
             inputMarca.value = marca;
 
-            document.getElementById('label-marca-ativa').innerText = marca;
             document.getElementById('resumo-nome-marca').innerText = marca;
-            document.getElementById('btn-finalizar-marca').innerText = marca;
-
             document.getElementById('filtro-condensadoras').value = '';
             document.getElementById('filtro-evaporadoras').value = '';
 
             if (document.getElementById('modo-desconto').value === 'individual') {
                 const paramsMarca = window.parametrosPorMarca[marca] || { desconto: '0', rt: '0', uf: 'SP', frete: '3.0' };
                 window.aplicarParametrosNaUI(paramsMarca);
-                atualizarRotulosParametros();
             }
 
             inputMarca.dispatchEvent(new Event('change', { bubbles: true }));
