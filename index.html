@@ -137,15 +137,30 @@
                         <h2 id="titulo-pagina" class="text-xl sm:text-2xl font-bold text-slate-900">Configurador Multi-Split</h2>
                         <p id="subtitulo-pagina" class="text-slate-500 text-xs font-medium mt-1">Compare cotações entre marcas e gere o orçamento da opção escolhida.</p>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                        <button id="btn-reabrir-avisos" onclick="forcarExibicaoAvisos()" class="hidden w-full sm:w-auto bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-4 py-2 rounded-sm text-sm font-medium transition-all flex items-center justify-center relative">
-                            <i class="fas fa-bell mr-2"></i> Avisos
+
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <button id="btn-reabrir-avisos" onclick="forcarExibicaoAvisos()" class="hidden bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 px-3.5 py-2 rounded-sm text-xs font-bold transition-all flex items-center justify-center relative">
+                            <i class="fas fa-bell mr-1.5"></i> Avisos
                             <span id="badge-avisos" class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
                         </button>
-                        
-                        <button id="btn-limpar-todas" onclick="confirmarLimparTodasMarcas()" class="w-full sm:w-auto bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-red-700 hover:bg-red-50 px-4 py-2 rounded-sm text-sm font-medium transition-all flex items-center justify-center">
-                            <i class="fas fa-eraser mr-2"></i> <span id="texto-limpar-todas">Limpar Todas as Marcas</span>
-                        </button>
+
+                        <!-- Controles do Simulador (Seletor Compacto + Limpar Todas) -->
+                        <div id="controles-header-simulador" class="flex items-center gap-2.5 w-full sm:w-auto">
+                            <!-- Seletor Compacto Geral | Individual -->
+                            <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-sm border border-slate-300" title="Define se Desconto, RT e Frete são iguais para todas as marcas ou individuais por aba">
+                                <button type="button" id="btn-modo-geral" onclick="alternarModoParametros('geral')" class="px-3 py-1.5 text-xs font-bold rounded-sm bg-white text-blue-700 shadow-xs transition-all whitespace-nowrap">
+                                    Geral
+                                </button>
+                                <button type="button" id="btn-modo-individual" onclick="alternarModoParametros('individual')" class="px-3 py-1.5 text-xs font-bold rounded-sm text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+                                    Individual
+                                </button>
+                            </div>
+                            <input type="hidden" id="modo-desconto" value="geral">
+
+                            <button id="btn-limpar-todas" onclick="confirmarLimparTodasMarcas()" class="flex-1 sm:flex-initial bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-red-700 hover:bg-red-50 px-3.5 py-2 rounded-sm text-xs font-bold transition-all flex items-center justify-center whitespace-nowrap">
+                                <i class="fas fa-eraser mr-1.5"></i> <span id="texto-limpar-todas">Limpar Todas as Marcas</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -161,141 +176,114 @@
                 <!-- SEÇÃO 1: SIMULADOR MULTI-MARCA -->
                 <section id="secao-simulador" class="block space-y-5">
                     
-                    <!-- BARRA SUPERIOR DE PARÂMETROS -->
-                    <div class="bg-white border border-slate-200 rounded-sm p-4 sm:p-5">
-                        <div class="flex flex-col lg:flex-row lg:items-end gap-4">
-                            
-                            <!-- Seletor Modo: Geral ou Individual -->
-                            <div class="w-full lg:w-64 flex-shrink-0">
-                                <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Parâmetros Comerciais</label>
-                                <div class="grid grid-cols-2 bg-slate-100 p-0.5 rounded-sm border border-slate-200">
-                                    <button type="button" id="btn-modo-geral" onclick="alternarModoParametros('geral')" class="py-1.5 px-3 text-xs font-bold rounded-sm bg-white text-blue-700 shadow-xs transition-all">
-                                        Geral
-                                    </button>
-                                    <button type="button" id="btn-modo-individual" onclick="alternarModoParametros('individual')" class="py-1.5 px-3 text-xs font-bold rounded-sm text-slate-600 hover:text-slate-900 transition-all">
-                                        Individual
-                                    </button>
+                    <!-- CARD SUPERIOR DE PARÂMETROS (Visível apenas no modo Geral; some completamente no modo Individual) -->
+                    <div id="card-parametros-topo" class="bg-white border border-slate-200 rounded-sm p-4 sm:p-5">
+                        <div id="slot-parametros-topo">
+                            <div id="bloco-parametros-comerciais" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                                
+                                <!-- Desconto -->
+                                <div>
+                                    <label id="label-campo-desconto" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Desconto</label>
+                                    <div class="relative w-full custom-dropdown" id="dropdown-input-desconto">
+                                        <button type="button" id="btn-input-desconto" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-desconto')">
+                                            <span id="texto-input-desconto" class="truncate pr-2 text-left">0%</span>
+                                            <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-desconto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                        </button>
+                                        <div id="lista-input-desconto" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                            <ul class="py-1 text-sm text-slate-700 font-bold">
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-100 text-slate-600" data-value="0">0% (Tabela)</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="22">22%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="21">21%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="20">20%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="19">19%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="18">18%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="17">17%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="16">16%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer" data-value="15">15%</li>
+                                            </ul>
+                                        </div>
+                                        <input type="hidden" id="input-desconto" value="0" onchange="aoAlterarParametroComercial()">
+                                    </div>
                                 </div>
-                                <input type="hidden" id="modo-desconto" value="geral">
-                            </div>
 
-                            <!-- SLOT DO TOPO (Recebe Desconto, RT e UF+Frete no modo Geral) -->
-                            <div id="slot-parametros-topo" class="flex-1">
-                                <div id="bloco-parametros-comerciais" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-                                    
-                                    <!-- Desconto -->
-                                    <div>
-                                        <label id="label-campo-desconto" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Desconto</label>
-                                        <div class="relative w-full custom-dropdown" id="dropdown-input-desconto">
-                                            <button type="button" id="btn-input-desconto" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-desconto')">
-                                                <span id="texto-input-desconto" class="truncate pr-2 text-left">0%</span>
-                                                <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-desconto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                <!-- RT -->
+                                <div>
+                                    <label id="label-campo-rt" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">RT</label>
+                                    <div class="relative w-full custom-dropdown" id="dropdown-input-rt">
+                                        <button type="button" id="btn-input-rt" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-rt')">
+                                            <span id="texto-input-rt" class="truncate pr-2 text-left">0%</span>
+                                            <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-rt" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                        </button>
+                                        <div id="lista-input-rt" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                            <ul class="py-1 text-sm text-slate-700 font-bold">
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="0">0%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="1">1%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="2">2%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="3">3%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="4">4%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="5">5%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="6">6%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="7">7%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="8">8%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="9">9%</li>
+                                                <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer" data-value="10">10%</li>
+                                            </ul>
+                                        </div>
+                                        <input type="hidden" id="input-rt" value="0" onchange="aoAlterarParametroComercial()">
+                                    </div>
+                                </div>
+
+                                <!-- Destino (UF) + % do Frete -->
+                                <div>
+                                    <label id="label-campo-frete" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Destino (Frete)</label>
+                                    <div class="flex items-stretch gap-2">
+                                        <div class="relative flex-1 custom-dropdown" id="dropdown-select-uf">
+                                            <button type="button" id="btn-select-uf" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('select-uf')">
+                                                <span id="texto-select-uf" class="truncate pr-2">SP</span>
+                                                <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-select-uf" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                             </button>
-                                            <div id="lista-input-desconto" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                                            <div id="lista-select-uf" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
                                                 <ul class="py-1 text-sm text-slate-700 font-bold">
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-100 text-slate-600" data-value="0">0% (Tabela)</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="22">22%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="21">21%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="20">20%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="19">19%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="18">18%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="17">17%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 text-blue-700" data-value="16">16%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer" data-value="15">15%</li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="SP"><span>SP</span><span class="text-xs text-slate-400">3,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="PR"><span>PR</span><span class="text-xs text-slate-400">3,5%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="RJ"><span>RJ</span><span class="text-xs text-slate-400">3,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="RS"><span>RS</span><span class="text-xs text-slate-400">3,5%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="SC"><span>SC</span><span class="text-xs text-slate-400">3,5%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AC"><span>AC</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="AL"><span>AL</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AM"><span>AM</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AP"><span>AP</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="BA"><span>BA</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="CE"><span>CE</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="DF"><span>DF</span><span class="text-xs text-slate-400">3,8%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="2.5" data-uf="ES"><span>ES</span><span class="text-xs text-slate-400">2,5%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="GO"><span>GO</span><span class="text-xs text-slate-400">3,8%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="MA"><span>MA</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="MG"><span>MG</span><span class="text-xs text-slate-400">3,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="MS"><span>MS</span><span class="text-xs text-slate-400">3,8%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="MT"><span>MT</span><span class="text-xs text-slate-400">3,8%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="PA"><span>PA</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PB"><span>PB</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PE"><span>PE</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PI"><span>PI</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="RN"><span>RN</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="RO"><span>RO</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="RR"><span>RR</span><span class="text-xs text-slate-400">10,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="SE"><span>SE</span><span class="text-xs text-slate-400">4,0%</span></li>
+                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between" data-value="3.8" data-uf="TO"><span>TO</span><span class="text-xs text-slate-400">3,8%</span></li>
                                                 </ul>
                                             </div>
-                                            <input type="hidden" id="input-desconto" value="0" onchange="aoAlterarParametroComercial()">
+                                            <input type="hidden" id="select-uf" value="3.0" onchange="atualizarIndicadorFrete(); aoAlterarParametroComercial();">
+                                        </div>
+                                        <div class="bg-slate-100 border border-slate-300 rounded-sm px-3 flex items-center gap-1.5 whitespace-nowrap" title="Percentual de frete aplicado ao destino">
+                                            <i class="fas fa-truck text-slate-500 text-xs"></i>
+                                            <span class="text-xs font-medium text-slate-500">Frete:</span>
+                                            <span id="badge-percentual-frete" class="text-sm font-mono font-bold text-slate-800">3,0%</span>
                                         </div>
                                     </div>
-
-                                    <!-- RT -->
-                                    <div>
-                                        <label id="label-campo-rt" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">RT</label>
-                                        <div class="relative w-full custom-dropdown" id="dropdown-input-rt">
-                                            <button type="button" id="btn-input-rt" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('input-rt')">
-                                                <span id="texto-input-rt" class="truncate pr-2 text-left">0%</span>
-                                                <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-input-rt" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                            </button>
-                                            <div id="lista-input-rt" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
-                                                <ul class="py-1 text-sm text-slate-700 font-bold">
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="0">0%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="1">1%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="2">2%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="3">3%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="4">4%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="5">5%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="6">6%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="7">7%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="8">8%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50" data-value="9">9%</li>
-                                                    <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer" data-value="10">10%</li>
-                                                </ul>
-                                            </div>
-                                            <input type="hidden" id="input-rt" value="0" onchange="aoAlterarParametroComercial()">
-                                        </div>
-                                    </div>
-
-                                    <!-- Destino (UF) + % do Frete -->
-                                    <div>
-                                        <label id="label-campo-frete" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Destino (Frete)</label>
-                                        <div class="flex items-stretch gap-2">
-                                            <div class="relative flex-1 custom-dropdown" id="dropdown-select-uf">
-                                                <button type="button" id="btn-select-uf" class="w-full bg-white border border-slate-300 rounded-sm py-2 px-3 text-sm font-bold text-slate-800 flex justify-between items-center hover:border-blue-400 transition-all outline-none" onclick="toggleDropdown('select-uf')">
-                                                    <span id="texto-select-uf" class="truncate pr-2">SP</span>
-                                                    <svg class="w-4 h-4 text-slate-500 flex-shrink-0 ml-2 transition-transform" id="seta-select-uf" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                                </button>
-                                                <div id="lista-select-uf" class="hidden absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-sm shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
-                                                    <ul class="py-1 text-sm text-slate-700 font-bold">
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="SP"><span>SP</span><span class="text-xs text-slate-400">3,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="PR"><span>PR</span><span class="text-xs text-slate-400">3,5%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="RJ"><span>RJ</span><span class="text-xs text-slate-400">3,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="RS"><span>RS</span><span class="text-xs text-slate-400">3,5%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.5" data-uf="SC"><span>SC</span><span class="text-xs text-slate-400">3,5%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AC"><span>AC</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="AL"><span>AL</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AM"><span>AM</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="AP"><span>AP</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="BA"><span>BA</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="CE"><span>CE</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="DF"><span>DF</span><span class="text-xs text-slate-400">3,8%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="2.5" data-uf="ES"><span>ES</span><span class="text-xs text-slate-400">2,5%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="GO"><span>GO</span><span class="text-xs text-slate-400">3,8%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="MA"><span>MA</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.0" data-uf="MG"><span>MG</span><span class="text-xs text-slate-400">3,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="MS"><span>MS</span><span class="text-xs text-slate-400">3,8%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="3.8" data-uf="MT"><span>MT</span><span class="text-xs text-slate-400">3,8%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="PA"><span>PA</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PB"><span>PB</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PE"><span>PE</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="PI"><span>PI</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="RN"><span>RN</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="RO"><span>RO</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="10.0" data-uf="RR"><span>RR</span><span class="text-xs text-slate-400">10,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b border-slate-50 flex justify-between" data-value="4.0" data-uf="SE"><span>SE</span><span class="text-xs text-slate-400">4,0%</span></li>
-                                                        <li class="px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between" data-value="3.8" data-uf="TO"><span>TO</span><span class="text-xs text-slate-400">3,8%</span></li>
-                                                    </ul>
-                                                </div>
-                                                <input type="hidden" id="select-uf" value="3.0" onchange="atualizarIndicadorFrete(); aoAlterarParametroComercial();">
-                                            </div>
-                                            <div class="bg-slate-100 border border-slate-300 rounded-sm px-3 flex items-center gap-1.5 whitespace-nowrap" title="Percentual de frete aplicado ao destino">
-                                                <i class="fas fa-truck text-slate-500 text-xs"></i>
-                                                <span class="text-xs font-medium text-slate-500">Frete:</span>
-                                                <span id="badge-percentual-frete" class="text-sm font-mono font-bold text-slate-800">3,0%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
                                 </div>
-                            </div>
 
-                            <!-- Aviso exibido no topo APENAS quando modo == 'individual' -->
-                            <div id="aviso-modo-individual" class="hidden flex-1">
-                                <div class="bg-blue-50/80 border border-blue-200 rounded-sm px-4 py-2.5 text-xs text-blue-800 flex items-center gap-2.5">
-                                    <i class="fas fa-sliders-h text-blue-600"></i>
-                                    <span>Modo <b>Individual</b> ativo — <b>Desconto, RT e Frete</b> estão configurados independentemente dentro da aba de cada marca abaixo.</span>
-                                </div>
                             </div>
-
                         </div>
                     </div>
 
@@ -643,7 +631,6 @@
     <script>
         const MARCAS_SISTEMA = ['SAMSUNG', 'LG', 'LG BI', 'MIDEA', 'GREE', 'ELGIN', 'DAIKIN', 'DAIKIN BI', 'DAIKIN TRI', 'FUJITSU'];
 
-        // Estado de Desconto, RT e Destino/Frete por marca
         window.parametrosPorMarca = {};
         MARCAS_SISTEMA.forEach(m => {
             window.parametrosPorMarca[m] = { desconto: '0', rt: '0', uf: 'SP', frete: '3.0' };
@@ -684,6 +671,12 @@
                 btnAtivo.classList.add('border-blue-400', 'bg-slate-800', 'text-slate-200');
             }
 
+            // Mostra os controles do simulador no topo apenas na aba Novo Orçamento
+            const controlesSimulador = document.getElementById('controles-header-simulador');
+            if (controlesSimulador) {
+                controlesSimulador.classList.toggle('hidden', aba !== 'simulador');
+            }
+
             const titulos = {
                 'simulador': ['Configurador Multi-Split', 'Compare cotações entre marcas e gere o orçamento da opção escolhida.'],
                 'solicitacoes': ['Minhas Solicitações', 'Acompanhe o status de aprovação dos orçamentos enviados.'],
@@ -699,7 +692,6 @@
             }
         }
 
-        // Atualiza os labels do bloco de parâmetros conforme o modo (Geral vs Individual)
         function atualizarRotulosParametros() {
             const modo = document.getElementById('modo-desconto').value;
             const marcaAtiva = document.getElementById('marca-condensadora').value;
@@ -719,7 +711,6 @@
             }
         }
 
-        // Aplica um objeto { desconto, rt, uf, frete } na interface visível
         window.aplicarParametrosNaUI = function(params) {
             if (!params) return;
 
@@ -741,16 +732,16 @@
             sincronizarBadgesResumo();
         };
 
-        // Move o bloco inteiro (Desconto + RT + Destino/Frete) entre o topo e o interior da marca
+        // Move o bloco inteiro (Desconto + RT + Destino/Frete) e some com o card superior no modo Individual
         function alternarModoParametros(modo) {
             document.getElementById('modo-desconto').value = modo;
 
             const btnGeral = document.getElementById('btn-modo-geral');
             const btnIndiv = document.getElementById('btn-modo-individual');
+            const cardTopo = document.getElementById('card-parametros-topo');
             const blocoParametros = document.getElementById('bloco-parametros-comerciais');
             const slotTopo = document.getElementById('slot-parametros-topo');
             const slotMarca = document.getElementById('slot-parametros-marca');
-            const avisoIndiv = document.getElementById('aviso-modo-individual');
             const marcaAtiva = document.getElementById('marca-condensadora').value;
 
             const estadoAtual = {
@@ -766,13 +757,10 @@
                 btnIndiv.classList.remove('bg-white', 'text-blue-700', 'shadow-xs');
                 btnIndiv.classList.add('text-slate-600');
 
-                // Move de volta para o topo
                 slotTopo.appendChild(blocoParametros);
-                slotTopo.classList.remove('hidden');
                 slotMarca.classList.add('hidden');
-                avisoIndiv.classList.add('hidden');
+                cardTopo.classList.remove('hidden');
 
-                // Sincroniza todas as marcas com o parâmetro global atual
                 MARCAS_SISTEMA.forEach(m => {
                     window.parametrosPorMarca[m] = { ...estadoAtual };
                 });
@@ -782,20 +770,14 @@
                 btnGeral.classList.remove('bg-white', 'text-blue-700', 'shadow-xs');
                 btnGeral.classList.add('text-slate-600');
 
-                // Herda inicialmente os parâmetros atuais em todas as marcas antes de liberar edição individual
                 MARCAS_SISTEMA.forEach(m => {
-                    if (!window.parametrosPorMarca[m]) {
-                        window.parametrosPorMarca[m] = { ...estadoAtual };
-                    } else {
-                        window.parametrosPorMarca[m] = { ...estadoAtual };
-                    }
+                    window.parametrosPorMarca[m] = { ...estadoAtual };
                 });
 
-                // Move TODO o bloco (Desconto + RT + UF/Frete) para DENTRO da marca
+                // Move os 3 campos para DENTRO da marca e oculta totalmente o card de cima
                 slotMarca.appendChild(blocoParametros);
                 slotMarca.classList.remove('hidden');
-                slotTopo.classList.add('hidden');
-                avisoIndiv.classList.remove('hidden');
+                cardTopo.classList.add('hidden');
 
                 window.aplicarParametrosNaUI(window.parametrosPorMarca[marcaAtiva]);
             }
@@ -804,7 +786,6 @@
             if (typeof window.atualizarResumo === 'function') window.atualizarResumo();
         }
 
-        // Disparado sempre que Desconto, RT ou Destino (UF) for alterado pelo usuário
         function aoAlterarParametroComercial() {
             const modo = document.getElementById('modo-desconto').value;
             const marcaAtiva = document.getElementById('marca-condensadora').value;
@@ -836,7 +817,6 @@
             document.getElementById('badge-rt-ativo').innerText = `RT: ${rt}%`;
         }
 
-        // Troca de Aba de Marca
         function selecionarMarcaAba(marca) {
             document.querySelectorAll('.tab-marca').forEach(btn => {
                 const isTarget = btn.getAttribute('data-marca') === marca;
@@ -859,7 +839,6 @@
             document.getElementById('filtro-condensadoras').value = '';
             document.getElementById('filtro-evaporadoras').value = '';
 
-            // Se estiver no modo Individual, carrega Desconto, RT e Destino/Frete salvos desta marca
             if (document.getElementById('modo-desconto').value === 'individual') {
                 const paramsMarca = window.parametrosPorMarca[marca] || { desconto: '0', rt: '0', uf: 'SP', frete: '3.0' };
                 window.aplicarParametrosNaUI(paramsMarca);
