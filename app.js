@@ -295,14 +295,28 @@ function atualizarBadgesAbas() {
     });
 }
 
+function gerarHtmlBadgeEstoque(produto, sku) {
+    const estoque = parseInt(produto?.estoque || produto?.ESTOQUE || 0);
+    const agendado = (typeof agendamentoMap !== 'undefined' && agendamentoMap)
+        ? agendamentoMap[String(sku).trim()]
+        : null;
+
+    if (estoque > 0) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-green-100 text-green-800 border border-green-200">${estoque} un.</span>`;
+    }
+    if (agendado) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${agendado.quinzena}</span>`;
+    }
+    return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">A Confirmar</span>`;
+}
+
 function aplicarEstiloPromocaoLinha(tr, produto) {
     if (!tr) return;
 
     const emPromocao = typeof isProdutoPromocao === 'function' && isProdutoPromocao(produto);
     const primeiraCelula = tr.querySelector('td:first-child');
-    const celulaEquipamento = tr.children[2]; // Coluna "Equipamento"
+    const containerEquipamento = tr.querySelector('.equipamento-wrapper') || tr.children[2];
 
-    // Remove qualquer selo anterior antes de reavaliar (importante ao trocar SKU de família)
     const seloAntigo = tr.querySelector('.badge-promo-linha');
     if (seloAntigo) seloAntigo.remove();
 
@@ -314,11 +328,11 @@ function aplicarEstiloPromocaoLinha(tr, produto) {
             primeiraCelula.classList.add('border-l-4', 'border-l-amber-500');
         }
 
-        if (celulaEquipamento) {
+        if (containerEquipamento) {
             const badge = document.createElement('span');
-            badge.className = 'badge-promo-linha inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200 align-middle';
+            badge.className = 'badge-promo-linha inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200';
             badge.innerHTML = '<i class="fas fa-tag text-[9px] text-amber-600"></i> Promo';
-            celulaEquipamento.appendChild(badge);
+            containerEquipamento.appendChild(badge);
         }
     } else {
         tr.classList.remove('bg-amber-50/25', 'hover:bg-amber-50/50');
