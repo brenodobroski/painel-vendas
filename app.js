@@ -249,6 +249,52 @@ function isProdutoPromocao(item) {
     return String(item.promocao || item.PROMOCAO || '').trim() === '*';
 }
 
+// ==========================================
+// ESTADO DE COTAÇÕES SIMULTÂNEAS POR MARCA
+// ==========================================
+window.cotacoesPorMarca = {}; // Ex: { SAMSUNG: { itens: { '41851': 2 }, hipotese: '' }, LG: { ... } }
+
+function salvarEstadoMarcaAtual() {
+    const marca = String(document.getElementById('marca-condensadora')?.value || '').trim().toUpperCase();
+    if (!marca) return;
+
+    const itensSalvos = {};
+    document.querySelectorAll('.qtd-input').forEach(input => {
+        const qtd = parseInt(input.value) || 0;
+        const sku = String(input.getAttribute('data-sku') || '').trim();
+        if (qtd > 0 && sku) {
+            itensSalvos[sku] = qtd;
+        }
+    });
+
+    window.cotacoesPorMarca[marca] = {
+        itens: itensSalvos,
+        hipotese: document.getElementById('input-evidencia')?.value || '',
+        tipoAlvo: document.getElementById('tipo-alvo-hipotese')?.value || 'avista'
+    };
+
+    atualizarBadgesAbas();
+}
+
+function atualizarBadgesAbas() {
+    document.querySelectorAll('.tab-marca').forEach(btn => {
+        const marca = String(btn.getAttribute('data-marca') || '').trim().toUpperCase();
+        const badge = btn.querySelector('.badge-qtd-marca');
+        if (!badge) return;
+
+        const itensMarca = window.cotacoesPorMarca[marca]?.itens || {};
+        const totalPecas = Object.values(itensMarca).reduce((acc, q) => acc + (parseInt(q) || 0), 0);
+
+        if (totalPecas > 0) {
+            badge.innerText = totalPecas;
+            badge.classList.remove('hidden');
+        } else {
+            badge.innerText = '0';
+            badge.classList.add('hidden');
+        }
+    });
+}
+
 function atualizarEstiloSelectMarcas() {
     const marcasComPromo = new Set(
         (produtos || [])
@@ -257,45 +303,45 @@ function atualizarEstiloSelectMarcas() {
             .filter(Boolean)
     );
 
-    const lista = document.getElementById('lista-marca-condensadora');
-    if (lista) {
-        lista.querySelectorAll('li').forEach(li => {
-            const marcaLi = String(li.getAttribute('data-value') || '').trim().toUpperCase();
-            const temPromo = marcasComPromo.has(marcaLi);
+    document.querySelectorAll('.tab-marca').forEach(btn => {
+        const marcaTab = String(btn.getAttribute('data-marca') || '').trim().toUpperCase();
+        const temPromo = marcasComPromo.has(marcaTab);
+        let tagPromo = btn.querySelector('.tag-promo-marca');
 
-            if (temPromo) {
-                li.classList.remove('hover:bg-blue-50', 'border-slate-50');
-                li.classList.add('bg-[#030717]', 'hover:bg-[#0d1530]', 'text-white', 'border-slate-700');
-            } else {
-                li.classList.remove('bg-[#030717]', 'hover:bg-[#0d1530]', 'text-white', 'border-slate-700');
-                li.classList.add('hover:bg-blue-50', 'border-slate-50');
-            }
-        });
-    }
-
-    const marcaAtual = String(document.getElementById('marca-condensadora')?.value || '').trim().toUpperCase();
-    const btnMarca = document.getElementById('btn-marca-condensadora');
-    const setaMarca = document.getElementById('seta-marca-condensadora');
-
-    if (btnMarca) {
-        const atualTemPromo = marcaAtual !== '' && marcasComPromo.has(marcaAtual);
-        if (atualTemPromo) {
-            btnMarca.classList.remove('bg-white', 'border-slate-300', 'text-slate-700', 'hover:border-blue-400');
-            btnMarca.classList.add('bg-[#030717]', 'border-[#030717]', 'text-white', 'hover:bg-[#0d1530]');
-            if (setaMarca) {
-                setaMarca.classList.remove('text-slate-500');
-                setaMarca.classList.add('text-white');
-            }
-        } else {
-            btnMarca.classList.remove('bg-[#030717]', 'border-[#030717]', 'text-white', 'hover:bg-[#0d1530]');
-            btnMarca.classList.add('bg-white', 'border-slate-300', 'text-slate-700', 'hover:border-blue-400');
-            if (setaMarca) {
-                setaMarca.classList.remove('text-white');
-                setaMarca.classList.add('text-slate-500');
-            }
+        if (temPromo && !tagPromo) {
+            tagPromo = document.createElement('span');
+            tagPromo.className = 'tag-promo-marca text-[10px] text-amber-500 font-black';
+            tagPromo.title = 'Marca com itens em promoção';
+            tagPromo.innerText = '★';
+            btn.insertBefore(tagPromo, btn.querySelector('.badge-qtd-marca'));
+        } else if (!temPromo && tagPromo) {
+            tagPromo.remove();
         }
-    }
+    });
 }
+
+window.limparCotacaoMarca = function(marca) {
+    const m = String(marca || document.getElementById('marca-condensadora')?.value || '').trim().toUpperCase();
+    delete window.cotacoesPorMarca[m];
+
+    const inputEvidencia = document.getElementById('input-evidencia');
+    if (inputEvidencia) inputEvidencia.value = '';
+
+    document.querySelectorAll('.qtd-input').forEach(inp => { inp.value = ''; });
+    atualizarBadgesAbas();
+    renderizarResumoVazio();
+};
+
+window.limparTodasAsCotacoes = function() {
+    window.cotacoesPorMarca = {};
+
+    const inputEvidencia = document.getElementById('input-evidencia');
+    if (inputEvidencia) inputEvidencia.value = '';
+
+    document.querySelectorAll('.qtd-input').forEach(inp => { inp.value = ''; });
+    atualizarBadgesAbas();
+    renderizarResumoVazio();
+};
 
 async function carregarProdutosSupabase(forcarBaixar = false) {
     try {
@@ -532,37 +578,58 @@ window.agendarCalculoAPI = function() {
 };
 
 async function executarCalculoSeguro() {
-    const descontoBase = parseFloat(document.getElementById('input-desconto').value) || 0;
-    const rt = parseFloat(document.getElementById('input-rt').value) || 0;
+    const modoDesconto = document.getElementById('modo-desconto')?.value || 'geral';
+    const descontoBase = parseFloat(document.getElementById('input-desconto')?.value) || 0;
+    const rt = parseFloat(document.getElementById('input-rt')?.value) || 0;
     const versaoAtual = localStorage.getItem('climario_versao_catalogo') || '1';
 
-    // limite de desconto
+    // Limite de desconto automático
     const limiteAlcada = 24.99;
-    
+
     const msgHipotese = document.getElementById('msg-hipotese');
-    const textoDescontoVisual = document.getElementById('texto-input-desconto');
-    
-    // A checagem visual agora não depende mais da palavra 'Alvo'
+    const textoDescGeral = document.getElementById('texto-input-desconto');
+    const textoDescIndiv = document.getElementById('texto-input-desconto-individual');
+    const textoDescontoVisual = modoDesconto === 'individual' ? textoDescIndiv : textoDescGeral;
+    const badgeDescontoAtivo = document.getElementById('badge-desconto-ativo');
+
+    // Limpa destaque residual do seletor que não está ativo no momento
+    const outroTextoDesc = modoDesconto === 'individual' ? textoDescGeral : textoDescIndiv;
+    if (outroTextoDesc) {
+        outroTextoDesc.style.color = '';
+        outroTextoDesc.style.fontWeight = '';
+    }
+
+    if (badgeDescontoAtivo) {
+        const descFormatadoBadge = descontoBase.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        badgeDescontoAtivo.innerText = `Desc: ${descFormatadoBadge}%`;
+    }
+
     if (descontoBase <= limiteAlcada) {
         window.testeHipoteseAtivo = false;
-        if(msgHipotese) {
+        if (msgHipotese) {
             msgHipotese.classList.add('hidden');
             msgHipotese.classList.remove('text-red-600');
         }
-        if(textoDescontoVisual) {
-            textoDescontoVisual.style.color = ''; 
+        if (textoDescontoVisual) {
+            textoDescontoVisual.style.color = '';
             textoDescontoVisual.style.fontWeight = '';
         }
+        if (badgeDescontoAtivo) {
+            badgeDescontoAtivo.className = 'text-[11px] font-mono font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-sm';
+        }
     } else {
-        window.testeHipoteseAtivo = true; 
-        if(msgHipotese) {
+        window.testeHipoteseAtivo = true;
+        if (msgHipotese) {
             msgHipotese.innerText = `⚠️ Requer aprovação comercial.`;
             msgHipotese.classList.remove('hidden', 'text-green-600');
             msgHipotese.classList.add('text-red-600');
         }
-        if(textoDescontoVisual) {
+        if (textoDescontoVisual) {
             textoDescontoVisual.style.color = '#dc2626';
             textoDescontoVisual.style.fontWeight = '900';
+        }
+        if (badgeDescontoAtivo) {
+            badgeDescontoAtivo.className = 'text-[11px] font-mono font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-sm';
         }
     }
 
@@ -571,24 +638,24 @@ async function executarCalculoSeguro() {
 
     let percentualDescontoFinal = descontoBase - rt;
     if (percentualDescontoFinal < 0) percentualDescontoFinal = 0;
-    
+
     const labelDescontoFinal = document.getElementById('label-desconto-final');
     if (labelDescontoFinal) labelDescontoFinal.innerText = `${percentualDescontoFinal.toFixed(2)}%`;
 
     let carrinho = [];
     let totalBtuCond = 0;
     let totalBtuEvap = 0;
-    let itensMapeados = []; 
+    let itensMapeados = [];
 
     const inputsAtualizados = document.querySelectorAll('.qtd-input');
-    
+
     inputsAtualizados.forEach(input => {
         const quantidade = parseInt(input.value) || 0;
         const skuBuscado = input.getAttribute('data-sku');
-        
-        // MANDA TODOS OS ITENS PRA API, MESMO COM QTD 0
+
+        // Manda todos os itens para a API atualizar os preços na tabela, mesmo com qtd 0
         carrinho.push({ sku: skuBuscado, qtd: quantidade });
-        
+
         if (quantidade > 0) {
             const produtoData = produtos.find(p => String(p.sku || p.SKU).trim() === String(skuBuscado).trim());
             if (produtoData) {
@@ -617,7 +684,6 @@ async function executarCalculoSeguro() {
         }
     });
 
-    // Se nenhuma marca foi selecionada, cancela.
     if (carrinho.length === 0) {
         renderizarResumoVazio();
         return;
@@ -633,9 +699,9 @@ async function executarCalculoSeguro() {
     try {
         const resposta = await fetch('/api/calcular', {
             method: 'POST',
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${session.access_token}` 
+                'Authorization': `Bearer ${session.access_token}`
             },
             body: JSON.stringify({
                 itens: carrinho,
@@ -644,31 +710,33 @@ async function executarCalculoSeguro() {
                 versaoCatalogo: versaoAtual
             })
         });
-        
+
         const dadosAPI = await resposta.json();
-        
+
         if (!dadosAPI.sucesso) throw new Error(dadosAPI.erro || "Falha na API de Cálculo");
 
-        // 1. ATUALIZA TODOS OS PREÇOS DA TABELA DE FORMA INSTANTÂNEA
-       Object.keys(dadosAPI.precos).forEach(sku => {
+        // 1. Atualiza todos os preços da tabela da marca ativa
+        Object.keys(dadosAPI.precos).forEach(sku => {
             const infoPreco = dadosAPI.precos[sku];
             const inputQtd = document.querySelector(`.qtd-input[data-sku="${sku}"]`);
-            if(inputQtd) {
+            if (inputQtd) {
                 const tr = inputQtd.closest('tr');
-                if(tr) {
+                if (tr) {
                     const tdAvista = tr.querySelector('.preco-avista-col');
                     const tdParcelado = tr.querySelector('.preco-parcelado-col');
-                    if(tdAvista) tdAvista.innerText = infoPreco.precoUnitarioAVista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                    if(tdParcelado) tdParcelado.innerText = infoPreco.precoUnitarioParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    if (tdAvista) tdAvista.innerText = infoPreco.precoUnitarioAVista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    if (tdParcelado) tdParcelado.innerText = infoPreco.precoUnitarioParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
                 }
             }
         });
 
-        // 2. SE NÃO TIVER NENHUM ITEM COM QUANTIDADE > 0, LIMPA O RESUMO E FINALIZA AQUI
+        // 2. Se não houver nenhum item com quantidade > 0 na marca ativa, zera o resumo
         if (itensMapeados.length === 0) {
             renderizarResumoVazio();
-            const totalExibicao = document.getElementById('resumo-total');
-            if (totalExibicao) totalExibicao.classList.remove('opacity-40');
+            const totalExib = document.getElementById('resumo-total-avista');
+            if (totalExib?.parentElement?.parentElement) {
+                totalExib.parentElement.parentElement.classList.remove('opacity-40');
+            }
             return;
         }
 
@@ -683,24 +751,15 @@ async function executarCalculoSeguro() {
                 itemPub.valorUnitarioParcelado = infoPreco.precoUnitarioParcelado;
                 itemPub.subtotalParcelado = infoPreco.subtotalParcelado;
                 itensParaImpressao.push(itemPub);
-                
-                const inputQtd = document.querySelector(`.qtd-input[data-sku="${itemPub.codigo}"]`);
-                if(inputQtd) {
-                    const tr = inputQtd.closest('tr');
-                    if(tr) {
-                        const tdPreco = tr.querySelector('.preco-col');
-                        if(tdPreco) tdPreco.innerText = infoPreco.precoUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-                    }
-                }
 
-               itensHtml += `
-                    <div class="flex justify-between items-start bg-slate-50 p-2 rounded-sm border border-slate-100 mb-1">
+                itensHtml += `
+                    <div class="flex justify-between items-start bg-white p-2.5 rounded-sm border border-slate-200">
                         <div class="flex flex-col flex-1 pr-2">
                             <div class="flex justify-between items-start gap-2 mb-1">
                                 <span class="text-[12px] font-bold text-slate-900 leading-tight">${itemPub.descricao}</span>
-                                <span class="text-[11px] font-bold text-slate-500 shrink-0">SKU: ${itemPub.codigo}</span>
+                                <span class="text-[11px] font-mono font-bold text-slate-500 shrink-0">SKU: ${itemPub.codigo}</span>
                             </div>
-                            <span class="text-[11px] text-slate-500">Qtd: ${itemPub.qtd}</span>
+                            <span class="text-[11px] text-slate-500">Qtd: <b class="text-slate-700">${itemPub.qtd}</b></span>
                         </div>
                     </div>`;
             }
@@ -709,16 +768,12 @@ async function executarCalculoSeguro() {
         const subtotalAVista = Math.round((dadosAPI.totalBrutoAVista || 0) * 100) / 100;
         const subtotalParcelado = Math.round((dadosAPI.totalBrutoParcelado || 0) * 100) / 100;
 
-        const subtotalComDesconto = Math.round((dadosAPI.totalBruto || 0) * 100) / 100;
-
-        // Frete calculado separadamente para cada modalidade
-        let freteAVista    = Math.round(subtotalAVista    * (percentualFrete / 100) * 100) / 100;
+        let freteAVista = Math.round(subtotalAVista * (percentualFrete / 100) * 100) / 100;
         let freteParcelado = Math.round(subtotalParcelado * (percentualFrete / 100) * 100) / 100;
 
-        let totalFinalAVista    = Math.round((subtotalAVista    + freteAVista)    * 100) / 100;
+        let totalFinalAVista = Math.round((subtotalAVista + freteAVista) * 100) / 100;
         let totalFinalParcelado = Math.round((subtotalParcelado + freteParcelado) * 100) / 100;
 
-        // valorFrete exibido na tabela usa o parcelado (itens são exibidos em parcelado)
         let valorFrete = freteParcelado;
 
         if (window.testeHipoteseAtivo) {
@@ -761,14 +816,13 @@ async function executarCalculoSeguro() {
             totalGeralParcelado: totalFinalParcelado,
             valorFrete: valorFrete,
             percentualFrete: percentualFrete,
-            percentualDesconto: percentualDescontoFinal, 
-            
-            // 🚨 NOVO: Salvando os descontos exatos do Protheus vindos da API
+            percentualDesconto: percentualDescontoFinal,
+
             descontoProtheusAVista: dadosAPI.descontoProtheusAVista,
             descontoProtheusParcelado: dadosAPI.descontoProtheusParcelado,
-            
-            descontoBaseOriginal: descontoBase, 
-            rt: rt, 
+
+            descontoBaseOriginal: descontoBase,
+            rt: rt,
             ufDestino: textoUf,
             totalBtuCond: totalBtuCond,
             totalBtuEvap: totalBtuEvap,
@@ -780,58 +834,57 @@ async function executarCalculoSeguro() {
             marcaLogo: marcaBaseParaLogo
         };
 
-       const listaResumo = document.getElementById('lista-itens-resumo');
+        const listaResumo = document.getElementById('lista-itens-resumo');
         if (listaResumo) listaResumo.innerHTML = itensHtml;
-        
+
         const elFrete = document.getElementById('resumo-frete');
         if (elFrete) elFrete.innerText = '+ ' + valorFrete.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        
+
         const totalExibicao = document.getElementById('resumo-total-avista');
         if (totalExibicao) {
             totalExibicao.innerText = totalFinalAVista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            
+
             const totalParceladoExib = document.getElementById('resumo-total-parcelado');
             if (totalParceladoExib) totalParceladoExib.innerText = totalFinalParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            
-            // Remove a opacidade com segurança
+
             if (totalExibicao.parentElement && totalExibicao.parentElement.parentElement) {
                 totalExibicao.parentElement.parentElement.classList.remove('opacity-40');
             }
         }
-        
+
         const btuCondExibicao = document.getElementById('resumo-btu-cond');
         const btuEvapExibicao = document.getElementById('resumo-btu-evap');
         const simultaneidadeExibicao = document.getElementById('resumo-simultaneidade');
 
-        if (btuCondExibicao) btuCondExibicao.innerText = totalBtuCond.toLocaleString('pt-BR') + ' BTU';
-        if (btuEvapExibicao) btuEvapExibicao.innerText = totalBtuEvap.toLocaleString('pt-BR') + ' BTU';
-        
+        if (btuCondExibicao) btuCondExibicao.innerText = totalBtuCond.toLocaleString('pt-BR') + ' BTUs';
+        if (btuEvapExibicao) btuEvapExibicao.innerText = totalBtuEvap.toLocaleString('pt-BR') + ' BTUs';
+
         if (simultaneidadeExibicao) {
             simultaneidadeExibicao.innerText = simultaneidade.toFixed(1).replace('.', ',') + '%';
-            simultaneidadeExibicao.className = 'font-bold'; 
-            if (simultaneidade === 0) simultaneidadeExibicao.classList.add('text-slate-600');
-            else if (simultaneidade <= 150) simultaneidadeExibicao.classList.add('text-green-600'); 
-            else simultaneidadeExibicao.classList.add('text-red-600'); 
+            simultaneidadeExibicao.className = 'text-sm font-mono font-bold';
+            if (simultaneidade === 0) simultaneidadeExibicao.classList.add('text-slate-800');
+            else if (simultaneidade <= 150) simultaneidadeExibicao.classList.add('text-green-600');
+            else simultaneidadeExibicao.classList.add('text-red-600');
         }
 
         if (btnFinalizar) {
-            btnFinalizar.onclick = null; 
+            btnFinalizar.onclick = null;
             if (window.testeHipoteseAtivo) {
                 btnFinalizar.disabled = false;
-                btnFinalizar.innerText = "Solicitar Aprovação";
-                btnFinalizar.className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 rounded-sm uppercase text-sm mt-4 transition-colors cursor-pointer";
-                
+                btnFinalizar.innerText = `Solicitar Aprovação (${marcaSelecionada})`;
+                btnFinalizar.className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-sm uppercase text-xs tracking-widest transition-colors cursor-pointer";
+
                 btnFinalizar.onclick = (e) => {
                     e.preventDefault();
                     abrirModalSolicitacao();
                 };
             } else {
                 btnFinalizar.disabled = false;
-                btnFinalizar.innerText = "Gerar Orçamento";
-                btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-sm uppercase text-sm mt-4 transition-colors cursor-pointer";
-                
+                btnFinalizar.innerHTML = `Gerar Orçamento (<span id="btn-finalizar-marca">${marcaSelecionada}</span>)`;
+                btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-sm uppercase text-xs tracking-widest transition-colors cursor-pointer";
+
                 btnFinalizar.onclick = async () => {
-                    const txtAnterior = btnFinalizar.innerText;
+                    const htmlAnterior = btnFinalizar.innerHTML;
                     btnFinalizar.innerText = "Registrando... Aguarde";
                     btnFinalizar.disabled = true;
                     const sucesso = await enviarSolicitacaoSupabase('aprovado');
@@ -839,7 +892,7 @@ async function executarCalculoSeguro() {
                         sessionStorage.setItem('orcamentoDados', JSON.stringify(window.dadosParaOrcamento));
                         window.open('orcamento.html', '_blank');
                     }
-                    btnFinalizar.innerText = txtAnterior;
+                    btnFinalizar.innerHTML = htmlAnterior;
                     btnFinalizar.disabled = false;
                 };
             }
@@ -849,25 +902,32 @@ async function executarCalculoSeguro() {
         console.error("Erro na API Segura:", error);
         const totalExibicao = document.getElementById('resumo-total-avista');
         if (totalExibicao) {
-             totalExibicao.innerText = "Erro no Cálculo";
+            totalExibicao.innerText = "Erro no Cálculo";
         }
     }
 }
 
 function renderizarResumoVazio() {
-    document.getElementById('lista-itens-resumo').innerHTML = '<p class="text-xs text-slate-500 italic">Nenhum item selecionado.</p>';
+    const marcaAtiva = document.getElementById('marca-condensadora')?.value || '';
+    document.getElementById('lista-itens-resumo').innerHTML = '<p class="text-xs text-slate-400 italic">Nenhum item selecionado nesta marca.</p>';
     
-    if(document.getElementById('resumo-subtotal-avista')) document.getElementById('resumo-subtotal-avista').innerText = 'R$ 0,00';
-    if(document.getElementById('resumo-subtotal-parcelado')) document.getElementById('resumo-subtotal-parcelado').innerText = 'R$ 0,00 (10x)';
-    if(document.getElementById('resumo-frete')) document.getElementById('resumo-frete').innerText = '+ R$ 0,00';
-    if(document.getElementById('resumo-total-avista')) document.getElementById('resumo-total-avista').innerText = 'R$ 0,00';
-    if(document.getElementById('resumo-total-parcelado')) document.getElementById('resumo-total-parcelado').innerText = 'R$ 0,00';
+    if (document.getElementById('resumo-frete')) document.getElementById('resumo-frete').innerText = 'R$ 0,00';
+    if (document.getElementById('resumo-total-avista')) document.getElementById('resumo-total-avista').innerText = 'R$ 0,00';
+    if (document.getElementById('resumo-total-parcelado')) document.getElementById('resumo-total-parcelado').innerText = 'R$ 0,00';
+    if (document.getElementById('resumo-btu-cond')) document.getElementById('resumo-btu-cond').innerText = '0 BTUs';
+    if (document.getElementById('resumo-btu-evap')) document.getElementById('resumo-btu-evap').innerText = '0 BTUs';
+
+    const elSim = document.getElementById('resumo-simultaneidade');
+    if (elSim) {
+        elSim.innerText = '0,0%';
+        elSim.className = 'text-sm font-mono font-bold text-slate-800';
+    }
     
     const btnFinalizar = document.getElementById('btn-finalizar');
     if (btnFinalizar) {
         btnFinalizar.disabled = true;
-        btnFinalizar.innerText = "Gerar Orçamento";
-        btnFinalizar.className = "w-full bg-slate-300 text-slate-500 font-bold py-3 rounded uppercase text-sm mt-4 cursor-not-allowed";
+        btnFinalizar.innerHTML = `Gerar Orçamento (<span id="btn-finalizar-marca">${marcaAtiva}</span>)`;
+        btnFinalizar.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed uppercase text-xs tracking-widest";
     }
 }
 
@@ -1041,6 +1101,7 @@ window.atualizarResumo = function() {
         }
     });
 
+    salvarEstadoMarcaAtual();
     agendarCalculoAPI();
 };
 
@@ -1095,42 +1156,65 @@ window.atualizarLinhaDaTabela = function(selectElement, idLinha) {
     }
 };
 
-caixaMarca.addEventListener('change', async function(){
-    atualizarEstiloSelectMarcas(); // <--- ADICIONADO (atualiza a cor do botão da marca escolhida)
+caixaMarca.addEventListener('change', async function() {
+    atualizarEstiloSelectMarcas();
 
     let marcaEscolhida = caixaMarca.value.toUpperCase();
     corpoTabela.innerHTML = "";
     corpoEvap.innerHTML = "";
 
-    // 🧹 PREVENÇÃO: Apaga o número do Teste de Hipótese ao trocar de marca
-    const inputEvidencia = document.getElementById('input-evidencia');
-    if (inputEvidencia) inputEvidencia.value = '';
-
-    if(marcaEscolhida === ""){
+    if (marcaEscolhida === "") {
         containerTabela.classList.add("hidden");
         containerEvap.classList.add("hidden");
         cardEvap.classList.add("hidden");
-        if(avisoEvap) avisoEvap.classList.add("hidden");
+        if (avisoEvap) avisoEvap.classList.add("hidden");
         return;
     }
 
-    // Garante que as famílias do banco estejam prontas antes de montar a tabela
     await garantirFamilias();
 
     cardEvap.classList.remove('opacity-50');
     cardEvap.classList.remove('hidden');
 
-    const condensadoras = produtos.filter(function(produto){
-        return produto.tipo === 'CONDENSADORA' && produto.marca.toUpperCase() === marcaEscolhida;
-    });
+    const condensadoras = produtos.filter(produto =>
+        produto.tipo === 'CONDENSADORA' && produto.marca.toUpperCase() === marcaEscolhida
+    );
 
-    const evaporadoras = produtos.filter(function(produto){
+    const evaporadoras = produtos.filter(produto => {
         const tipo = String(produto.tipo || produto.TIPO || "").toUpperCase();
-        return (tipo === 'EVAPORADORA' || tipo === 'GRELHA' || tipo === 'CONTROLE' || tipo === 'KIT WIFI' ) && produto.marca.toUpperCase() === marcaEscolhida;
+        return (tipo === 'EVAPORADORA' || tipo === 'GRELHA' || tipo === 'CONTROLE' || tipo === 'KIT WIFI') && produto.marca.toUpperCase() === marcaEscolhida;
     });
 
     popularTabela(condensadoras, corpoTabela, containerTabela);
     popularTabela(evaporadoras, corpoEvap, containerEvap);
+
+    // Restaura a cotação salva desta marca (se existir)
+    const estadoSalvo = window.cotacoesPorMarca[marcaEscolhida];
+    const inputEvidencia = document.getElementById('input-evidencia');
+    const tipoAlvo = document.getElementById('tipo-alvo-hipotese');
+
+    if (inputEvidencia) inputEvidencia.value = estadoSalvo?.hipotese || '';
+    if (tipoAlvo && estadoSalvo?.tipoAlvo) tipoAlvo.value = estadoSalvo.tipoAlvo;
+
+    if (estadoSalvo && estadoSalvo.itens && Object.keys(estadoSalvo.itens).length > 0) {
+        Object.entries(estadoSalvo.itens).forEach(([skuSalvo, qtdSalva]) => {
+            let input = document.querySelector(`.qtd-input[data-sku="${skuSalvo}"]`);
+            if (!input) {
+                document.querySelectorAll('.select-tabela-estiloso').forEach(selectBox => {
+                    const opcoes = Array.from(selectBox.options).map(opt => opt.value);
+                    if (opcoes.includes(skuSalvo)) {
+                        selectBox.value = skuSalvo;
+                        window.atualizarLinhaDaTabela(selectBox, selectBox.closest('tr').id);
+                        input = document.querySelector(`.qtd-input[data-sku="${skuSalvo}"]`);
+                    }
+                });
+            }
+            if (input) input.value = qtdSalva;
+        });
+        window.atualizarResumo();
+    } else {
+        renderizarResumoVazio();
+    }
 });
 
 window.addEventListener('load', () => {
@@ -1157,8 +1241,8 @@ window.fazerTesteHipotese = function() {
         return;
     }
 
-    const totalAtual = window.dadosParaOrcamento ? 
-        (tipoAlvo === 'avista' ? window.dadosParaOrcamento.totalGeralAVista : window.dadosParaOrcamento.totalGeralParcelado) 
+    const totalAtual = window.dadosParaOrcamento
+        ? (tipoAlvo === 'avista' ? window.dadosParaOrcamento.totalGeralAVista : window.dadosParaOrcamento.totalGeralParcelado)
         : 0;
 
     if (totalAtual === 0) {
@@ -1167,7 +1251,7 @@ window.fazerTesteHipotese = function() {
     }
 
     const descontoAtual = parseFloat(document.getElementById('input-desconto').value) || 0;
-    
+
     if (descontoAtual >= 100) {
         alert("Remova o desconto de 100% antes de fazer o teste de hipótese.");
         return;
@@ -1178,20 +1262,48 @@ window.fazerTesteHipotese = function() {
     let novoDesconto = (1 - (valorEvidencia / totalSemDesconto)) * 100;
     if (novoDesconto < 0) novoDesconto = 0;
 
-    let valorFormatado = novoDesconto.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    let valorMatematico = novoDesconto.toFixed(4); 
+    const valorFormatado = novoDesconto.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const valorMatematico = novoDesconto.toFixed(4);
 
-    // Alimenta o campo para o sistema consumir
+    // Sincroniza o input oculto principal usado no cálculo e no envio ao Supabase
     const inputDesconto = document.getElementById('input-desconto');
-    inputDesconto.value = valorMatematico; 
-    
-    const textoDescontoVisual = document.getElementById('texto-input-desconto');
-    if (textoDescontoVisual) {
-        textoDescontoVisual.innerText = `${valorFormatado}%`;
+    if (inputDesconto) inputDesconto.value = valorMatematico;
+
+    const modo = document.getElementById('modo-desconto')?.value || 'geral';
+    const marcaAtiva = String(document.getElementById('marca-condensadora')?.value || '').trim().toUpperCase();
+
+    if (modo === 'individual') {
+        if (window.descontosPorMarca && marcaAtiva) {
+            window.descontosPorMarca[marcaAtiva] = valorMatematico;
+        }
+        const inpIndiv = document.getElementById('input-desconto-individual');
+        const txtIndiv = document.getElementById('texto-input-desconto-individual');
+        if (inpIndiv) inpIndiv.value = valorMatematico;
+        if (txtIndiv) txtIndiv.innerText = `${valorFormatado}%`;
+    } else {
+        if (window.descontosPorMarca) {
+            Object.keys(window.descontosPorMarca).forEach(m => {
+                window.descontosPorMarca[m] = valorMatematico;
+            });
+        }
+        const textoDescontoVisual = document.getElementById('texto-input-desconto');
+        if (textoDescontoVisual) textoDescontoVisual.innerText = `${valorFormatado}%`;
     }
 
-    // Repassa a bola para o executarCalculoSeguro (ele vai cuidar da cor vermelha ou verde)
-    window.atualizarResumo(); 
+    const badgeDesc = document.getElementById('badge-desconto-ativo');
+    if (badgeDesc) badgeDesc.innerText = `Desc: ${valorFormatado}%`;
+
+    // Persiste o valor alvo na memória da marca ativa
+    if (window.cotacoesPorMarca && marcaAtiva) {
+        if (!window.cotacoesPorMarca[marcaAtiva]) {
+            window.cotacoesPorMarca[marcaAtiva] = { itens: {} };
+        }
+        window.cotacoesPorMarca[marcaAtiva].hipotese = inputEvidencia.value;
+        window.cotacoesPorMarca[marcaAtiva].tipoAlvo = tipoAlvo;
+    }
+
+    // Dispara o recálculo seguro e atualiza os alertas visuais
+    window.atualizarResumo();
 };
 
 window.abrirModalSolicitacao = function() {
@@ -1664,67 +1776,94 @@ window.checarEPreencherRefazer = function() {
     if (!rawData) return;
 
     const dados = JSON.parse(rawData);
+    const marcaAlvo = String(dados.marcaNome || '').trim().toUpperCase();
 
-    // Preenche Desconto
+    // 1. Restaura Desconto (sincronizando modo Geral ou Individual)
     let descontoBaseRestaurar = dados.desconto_solicitado_original;
-    if (descontoBaseRestaurar === undefined) descontoBaseRestaurar = parseFloat(dados.percentualDesconto || 0) + parseFloat(dados.rt || 0);
+    if (descontoBaseRestaurar === undefined) {
+        descontoBaseRestaurar = parseFloat(dados.percentualDesconto || 0) + parseFloat(dados.rt || 0);
+    }
 
+    const descNum = parseFloat(descontoBaseRestaurar) || 0;
+    const descMatematico = descNum.toFixed(4);
+    const descFormatado = `${descNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+    const modoAtual = document.getElementById('modo-desconto')?.value || 'geral';
     const inputDesconto = document.getElementById('input-desconto');
     const textoDesconto = document.getElementById('texto-input-desconto');
-    if (inputDesconto) inputDesconto.value = parseFloat(descontoBaseRestaurar).toFixed(4);
-    if (textoDesconto) textoDesconto.innerText = `${parseFloat(descontoBaseRestaurar).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-    // CORREÇÃO: Preenche a RT
-    let rtRestaurar = dados.rt_original !== undefined ? dados.rt_original : dados.rt;
+    if (inputDesconto) inputDesconto.value = descMatematico;
+
+    if (modoAtual === 'individual' && marcaAlvo) {
+        if (window.descontosPorMarca) window.descontosPorMarca[marcaAlvo] = descMatematico;
+        const inpIndiv = document.getElementById('input-desconto-individual');
+        const txtIndiv = document.getElementById('texto-input-desconto-individual');
+        if (inpIndiv) inpIndiv.value = descMatematico;
+        if (txtIndiv) txtIndiv.innerText = descFormatado;
+    } else {
+        if (window.descontosPorMarca) {
+            Object.keys(window.descontosPorMarca).forEach(m => {
+                window.descontosPorMarca[m] = descMatematico;
+            });
+        }
+        if (textoDesconto) textoDesconto.innerText = descFormatado;
+    }
+
+    // 2. Restaura RT
+    const rtRestaurar = dados.rt_original !== undefined ? dados.rt_original : dados.rt;
     if (rtRestaurar !== undefined) {
         const inputRt = document.getElementById('input-rt');
         const textoRt = document.getElementById('texto-input-rt');
         if (inputRt) inputRt.value = rtRestaurar;
-        if (textoRt) textoRt.innerText = `${parseFloat(rtRestaurar).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`;
+        if (textoRt) {
+            textoRt.innerText = `${parseFloat(rtRestaurar).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`;
+        }
     }
 
-    // Frete
+    // 3. Restaura Frete (UF e badge de percentual)
     if (dados.percentualFrete !== undefined && dados.ufDestino) {
         const inputFrete = document.getElementById('select-uf');
         const textoFrete = document.getElementById('texto-select-uf');
         if (inputFrete) inputFrete.value = dados.percentualFrete;
         if (textoFrete) textoFrete.innerText = dados.ufDestino;
+        if (typeof window.atualizarIndicadorFrete === 'function') {
+            window.atualizarIndicadorFrete();
+        }
     }
 
-    // Evidência
+    // 4. Restaura Evidência (Valor Alvo)
+    const valorHipotese = dados.valor_alvo_original || dados.totalGeralAVista || '';
     const inputEvidencia = document.getElementById('input-evidencia');
     const tipoAlvo = document.getElementById('tipo-alvo-hipotese');
-    if (inputEvidencia) inputEvidencia.value = dados.valor_alvo_original || dados.totalGeralAVista;
+    if (inputEvidencia) inputEvidencia.value = valorHipotese;
     if (tipoAlvo) tipoAlvo.value = 'avista';
 
-    // Marca e Itens
-    if (dados.marcaNome) {
-        const inputMarca = document.getElementById('marca-condensadora');
-        const textoMarca = document.getElementById('texto-marca-condensadora');
-        if (inputMarca && textoMarca) {
-            inputMarca.value = dados.marcaNome;
-            textoMarca.innerText = dados.marcaNome;
-            inputMarca.dispatchEvent(new Event('change'));
+    // 5. Salva os itens na memória da marca e ativa a aba correspondente
+    if (marcaAlvo) {
+        const itensObj = {};
+        (dados.itens || []).forEach(item => {
+            const sku = String(item.codigo).trim();
+            const qtd = parseInt(item.qtd) || 0;
+            if (sku && qtd > 0) itensObj[sku] = qtd;
+        });
 
-            setTimeout(() => {
-                dados.itens.forEach(item => {
-                    let input = document.querySelector(`.qtd-input[data-sku="${item.codigo}"]`);
-                    if (!input) {
-                        const selectFamilias = document.querySelectorAll('.select-tabela-estiloso');
-                        selectFamilias.forEach(selectBox => {
-                            const opcoes = Array.from(selectBox.options).map(opt => opt.value);
-                            if (opcoes.includes(item.codigo)) {
-                                selectBox.value = item.codigo;
-                                window.atualizarLinhaDaTabela(selectBox, selectBox.closest('tr').id);
-                                input = document.querySelector(`.qtd-input[data-sku="${item.codigo}"]`);
-                            }
-                        });
-                    }
-                    if (input) input.value = item.qtd;
-                });
-                sessionStorage.removeItem('dadosParaRefazer');
-                window.atualizarResumo();
-            }, 300);
+        if (!window.cotacoesPorMarca) window.cotacoesPorMarca = {};
+        window.cotacoesPorMarca[marcaAlvo] = {
+            itens: itensObj,
+            hipotese: valorHipotese,
+            tipoAlvo: 'avista'
+        };
+
+        sessionStorage.removeItem('dadosParaRefazer');
+
+        if (typeof window.selecionarMarcaAba === 'function') {
+            window.selecionarMarcaAba(marcaAlvo);
+        } else {
+            const inputMarca = document.getElementById('marca-condensadora');
+            if (inputMarca) {
+                inputMarca.value = marcaAlvo;
+                inputMarca.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
     }
 };
