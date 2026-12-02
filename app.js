@@ -295,6 +295,51 @@ function atualizarBadgesAbas() {
     });
 }
 
+// ==========================================
+// CACHE LOCAL DE PREÇOS CALCULADOS
+// ==========================================
+window._cachePrecosMemoria = window._cachePrecosMemoria || {};
+
+function obterChaveCachePrecos() {
+    const descontoBase = parseFloat(document.getElementById('input-desconto')?.value) || 0;
+    const rt = parseFloat(document.getElementById('input-rt')?.value) || 0;
+    const versao = localStorage.getItem('climario_versao_catalogo') || '1';
+    return `climario_precos_v${versao}_d${descontoBase}_rt${rt}`;
+}
+
+function lerCachePrecosAtual() {
+    const chave = obterChaveCachePrecos();
+    if (window._cachePrecosMemoria[chave]) {
+        return window._cachePrecosMemoria[chave];
+    }
+    try {
+        const salvo = sessionStorage.getItem(chave);
+        if (salvo) {
+            const parsed = JSON.parse(salvo);
+            window._cachePrecosMemoria[chave] = parsed;
+            return parsed;
+        }
+    } catch (e) {}
+    return {};
+}
+
+function salvarCachePrecosAtual(chave, novosPrecos) {
+    if (!novosPrecos) return;
+    const atual = window._cachePrecosMemoria[chave] || {};
+    const mesclado = { ...atual, ...novosPrecos };
+    window._cachePrecosMemoria[chave] = mesclado;
+    try {
+        sessionStorage.setItem(chave, JSON.stringify(mesclado));
+    } catch (e) {}
+}
+
+function formatarCelulaPrecoInicial(valor) {
+    if (typeof valor === 'number' && valor > 0) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    return `<span class="inline-block w-16 h-3.5 bg-slate-200 animate-pulse rounded-md align-middle"></span>`;
+}
+
 function gerarHtmlBadgeEstoque(produto) {
     const estoque = parseInt(produto?.estoque ?? produto?.ESTOQUE ?? 0) || 0;
     return `<span class="font-mono font-bold text-slate-700">${estoque}</span>`;
@@ -872,7 +917,7 @@ async function executarCalculoSeguro() {
         const quantidade = parseInt(input.value) || 0;
         const skuBuscado = input.getAttribute('data-sku');
 
-        // Manda todos os itens para a API atualizar os preços na tabela, mesmo com qtd 0
+        // Manda todos os itens visíveis para garantir atualização de preço na tabela
         carrinho.push({ sku: skuBuscado, qtd: quantidade });
 
         if (quantidade > 0) {
@@ -900,6 +945,19 @@ async function executarCalculoSeguro() {
                     disponibilidade: disponibilidadeItem
                 });
             }
+        }
+    });
+
+    // Aquece o cache com os SKUs das outras marcas (qtd: 0 não altera os totais na API)
+    const chaveCacheAtual = obterChaveCachePrecos();
+    const cacheExistente = lerCachePrecosAtual();
+    const skusNoCarrinho = new Set(carrinho.map(i => String(i.sku).trim()));
+
+    (produtos || []).forEach(p => {
+        const s = String(p.sku || p.SKU || '').trim();
+        if (s && !skusNoCarrinho.has(s) && !cacheExistente[s]) {
+            carrinho.push({ sku: s, qtd: 0 });
+            skusNoCarrinho.add(s);
         }
     });
 
@@ -933,6 +991,9 @@ async function executarCalculoSeguro() {
         const dadosAPI = await resposta.json();
 
         if (!dadosAPI.sucesso) throw new Error(dadosAPI.erro || "Falha na API de Cálculo");
+
+        // Salva todos os preços retornados (de todas as marcas) no cache local
+        salvarCachePrecosAtual(chaveCacheAtual, dadosAPI.precos);
 
         // 1. Atualiza todos os preços da tabela da marca ativa
         Object.keys(dadosAPI.precos).forEach(sku => {
@@ -1294,13 +1355,14 @@ window.popularTabela = function(listaItens, tbody, container) {
         itensProcessados = ordenarCondensadoras(listaItens);
     }
 
+    const cachePrecos = lerCachePrecosAtual();
     const skusJaRenderizados = new Set();
+    let possuiItemSemCache = false;
 
     itensProcessados.forEach((produto, idx) => {
         const skuPrincipal = String(produto.sku || produto.SKU || '').trim();
         if (!skuPrincipal || skusJaRenderizados.has(skuPrincipal)) return;
 
-        // Agrupa SKUs da mesma família definidos em familiasConfig
         const familiaInfo = encontrarFamiliaDoSku(skuPrincipal);
         let membrosFamilia = [produto];
 
@@ -1328,13 +1390,16 @@ window.popularTabela = function(listaItens, tbody, container) {
         const descricaoAtiva = itemAtivo.produto || itemAtivo.DESCRIÇÃO || '-';
         const trId = `linha-${prefixoTabela}-${idx}-${skuAtivo}`;
 
-        const { avista: precoAvistaInicial, parcelado: precoParceladoInicial } = extrairPrecosProduto(itemAtivo);
+        const precoCache = cachePrecos[skuAtivo];
+        if (!precoCache) possuiItemSemCache = true;
+
+        const htmlAvista = formatarCelulaPrecoInicial(precoCache?.precoUnitarioAVista);
+        const htmlParcelado = formatarCelulaPrecoInicial(precoCache?.precoUnitarioParcelado);
 
         const tr = document.createElement('tr');
         tr.id = trId;
         tr.className = 'bg-white border-b border-slate-200 transition-colors';
 
-        // Seletor customizado com divs e borda azul na coluna SKU quando houver família
         let htmlSku = skuAtivo;
         if (membrosFamilia.length > 1) {
             const optionsHtml = membrosFamilia.map((m, i) => {
@@ -1374,23 +1439,24 @@ window.popularTabela = function(listaItens, tbody, container) {
             </td>
             <td class="border px-2 py-2 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
             <td class="border px-2 py-2 text-center font-mono font-bold text-slate-800 preco-avista-col" id="avista-${skuAtivo}" data-preco-avista="${skuAtivo}">
-                ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                ${htmlAvista}
             </td>
             <td class="border px-2 py-2 text-center font-mono text-slate-600 preco-parcelado-col" id="parcelado-${skuAtivo}" data-preco-parcelado="${skuAtivo}">
-                ${precoParceladoInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                ${htmlParcelado}
             </td>
         `;
 
         tbody.appendChild(tr);
         aplicarEstiloPromocaoLinha(tr, itemAtivo);
     });
-    // Busca os preços reais na API assim que a tabela é montada (inclusive em 0%)
-    if (typeof agendarCalculoAPI === 'function') {
-        agendarCalculoAPI();
-    } else if (typeof executarCalculoSeguro === 'function') {
-        executarCalculoSeguro();
-    }
 
+    // Agrupa condensadoras e evaporadoras em 1 única chamada imediata se houver itens sem cache
+    if (possuiItemSemCache && typeof executarCalculoSeguro === 'function') {
+        clearTimeout(window._timerCargaPrecosTabela);
+        window._timerCargaPrecosTabela = setTimeout(() => {
+            executarCalculoSeguro();
+        }, 0);
+    }
 };
 window.populartabela = window.popularTabela;
 const popularTabela = window.popularTabela;
@@ -1441,37 +1507,33 @@ window.atualizarLinhaDaTabela = function(skuOuElemento, trId) {
     const produto = (produtos || []).find(p => String(p.sku || p.SKU || '').trim() === novoSku);
     if (!produto) return;
 
-    // 1. Atualiza o data-sku do input de quantidade
     const inputQtd = tr.querySelector('.qtd-input');
-    if (inputQtd) {
-        inputQtd.setAttribute('data-sku', novoSku);
-    }
+    if (inputQtd) inputQtd.setAttribute('data-sku', novoSku);
 
-    // 2. Atualiza o texto na coluna Equipamento
     const spanEquipamento = tr.querySelector('.equipamento-nome');
-    if (spanEquipamento) {
-        spanEquipamento.innerText = produto.produto || produto.DESCRIÇÃO || '-';
-    }
+    if (spanEquipamento) spanEquipamento.innerText = produto.produto || produto.DESCRIÇÃO || '-';
 
-    // 3. Atualiza o estoque
     const tdEstoque = tr.querySelector('.estoque-col');
-    if (tdEstoque) {
-        tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto);
-    }
+    if (tdEstoque) tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto);
 
-    // 4. Atualiza os preços base
-    const precoAvista = parseFloat(produto.preco_avista || produto.precoAvista || produto.valor || 0);
-    const precoParcelado = parseFloat(produto.preco_parcelado || produto.precoParcelado || (precoAvista * 1.05));
+    const cachePrecos = lerCachePrecosAtual();
+    const precoCache = cachePrecos[novoSku];
 
     const tdAvista = tr.querySelector('.preco-avista-col');
     const tdParcelado = tr.querySelector('.preco-parcelado-col');
-    if (tdAvista) tdAvista.innerText = precoAvista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    if (tdParcelado) tdParcelado.innerText = precoParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    if (tdAvista) {
+        tdAvista.id = `avista-${novoSku}`;
+        tdAvista.setAttribute('data-preco-avista', novoSku);
+        tdAvista.innerHTML = formatarCelulaPrecoInicial(precoCache?.precoUnitarioAVista);
+    }
+    if (tdParcelado) {
+        tdParcelado.id = `parcelado-${novoSku}`;
+        tdParcelado.setAttribute('data-preco-parcelado', novoSku);
+        tdParcelado.innerHTML = formatarCelulaPrecoInicial(precoCache?.precoUnitarioParcelado);
+    }
 
-    // 5. Reavalia o filete lateral âmbar e o selo Promo
     aplicarEstiloPromocaoLinha(tr, produto);
 
-    // 6. Recalcula a cotação e o resumo
     if (typeof window.atualizarResumo === 'function') {
         window.atualizarResumo();
     }
