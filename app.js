@@ -295,6 +295,41 @@ function atualizarBadgesAbas() {
     });
 }
 
+function aplicarEstiloPromocaoLinha(tr, produto) {
+    if (!tr) return;
+
+    const emPromocao = typeof isProdutoPromocao === 'function' && isProdutoPromocao(produto);
+    const primeiraCelula = tr.querySelector('td:first-child');
+    const celulaEquipamento = tr.children[2]; // Coluna "Equipamento"
+
+    // Remove qualquer selo anterior antes de reavaliar (importante ao trocar SKU de família)
+    const seloAntigo = tr.querySelector('.badge-promo-linha');
+    if (seloAntigo) seloAntigo.remove();
+
+    if (emPromocao) {
+        tr.classList.remove('bg-white');
+        tr.classList.add('bg-amber-50/25', 'hover:bg-amber-50/50');
+
+        if (primeiraCelula) {
+            primeiraCelula.classList.add('border-l-4', 'border-l-amber-500');
+        }
+
+        if (celulaEquipamento) {
+            const badge = document.createElement('span');
+            badge.className = 'badge-promo-linha inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200 align-middle';
+            badge.innerHTML = '<i class="fas fa-tag text-[9px] text-amber-600"></i> Promo';
+            celulaEquipamento.appendChild(badge);
+        }
+    } else {
+        tr.classList.remove('bg-amber-50/25', 'hover:bg-amber-50/50');
+        tr.classList.add('bg-white');
+
+        if (primeiraCelula) {
+            primeiraCelula.classList.remove('border-l-4', 'border-l-amber-500');
+        }
+    }
+}
+
 function atualizarEstiloSelectMarcas() {
     const marcasComPromo = new Set(
         (produtos || [])
@@ -310,9 +345,9 @@ function atualizarEstiloSelectMarcas() {
 
         if (temPromo && !tagPromo) {
             tagPromo = document.createElement('span');
-            tagPromo.className = 'tag-promo-marca text-[10px] text-amber-500 font-black';
+            tagPromo.className = 'tag-promo-marca inline-flex items-center text-amber-500';
             tagPromo.title = 'Marca com itens em promoção';
-            tagPromo.innerText = '★';
+            tagPromo.innerHTML = '<i class="fas fa-tag text-[10px]"></i>';
             btn.insertBefore(tagPromo, btn.querySelector('.badge-qtd-marca'));
         } else if (!temPromo && tagPromo) {
             tagPromo.remove();
@@ -979,96 +1014,101 @@ function chaveOrdemGrupo(grupo) {
 // ==========================================
 // RENDERIZAÇÃO DA TABELA
 // ==========================================
-window.popularTabela = function(lista, corpo, container) {
-    corpo.innerHTML = "";
-    if (lista.length > 0) {
-        container.classList.remove('hidden');
-        const gruposParaRenderizar = [];
-        const skusJaAgrupados = new Set();
+window.popularTabela = function(listaItens, tbody, container) {
+    if (!tbody) return;
+    tbody.innerHTML = '';
 
-        for (const [nomeFamilia, skusDaFamilia] of Object.entries(familiasConfig)) {
-            const skusSeguros = skusDaFamilia.map(s => String(s).trim());
-            const itensDestaFamilia = lista.filter(p => skusSeguros.includes(String(p.sku || p.SKU).trim()));
-            
-            if (itensDestaFamilia.length > 0) {
-                itensDestaFamilia.sort((a, b) => skusSeguros.indexOf(String(a.sku || a.SKU).trim()) - skusSeguros.indexOf(String(b.sku || b.SKU).trim()));
-                gruposParaRenderizar.push({ isFamilia: true, nome: nomeFamilia, itens: itensDestaFamilia });
-                itensDestaFamilia.forEach(i => skusJaAgrupados.add(String(i.sku || i.SKU).trim()));
+    if (!listaItens || listaItens.length === 0) {
+        if (container) container.classList.add('hidden');
+        return;
+    }
+
+    if (container) container.classList.remove('hidden');
+
+    const skusJaRenderizados = new Set();
+    const prefixoTabela = tbody.id || 'tab';
+
+    listaItens.forEach((produto, idx) => {
+        const skuPrincipal = String(produto.sku || produto.SKU || '').trim();
+        if (!skuPrincipal || skusJaRenderizados.has(skuPrincipal)) return;
+
+        // Agrupa SKUs que pertencem à mesma família
+        const idFamilia = produto.familia_id || produto.familia || null;
+        let membrosFamilia = [produto];
+
+        if (idFamilia) {
+            const irmaos = listaItens.filter(p => (p.familia_id || p.familia) === idFamilia);
+            if (irmaos.length > 1) {
+                membrosFamilia = irmaos;
+            }
+        } else if (typeof familiasMap !== 'undefined' && familiasMap && familiasMap[skuPrincipal]) {
+            const listaSkusFamilia = familiasMap[skuPrincipal];
+            const irmaos = listaItens.filter(p => listaSkusFamilia.includes(String(p.sku || p.SKU || '').trim()));
+            if (irmaos.length > 1) {
+                membrosFamilia = irmaos;
             }
         }
 
-        lista.forEach(item => {
-            const s = String(item.sku || item.SKU).trim();
-            if (!skusJaAgrupados.has(s)) {
-                gruposParaRenderizar.push({ isFamilia: false, itens: [item] });
-            }
+        membrosFamilia.forEach(m => {
+            const s = String(m.sku || m.SKU || '').trim();
+            if (s) skusJaRenderizados.add(s);
         });
 
-        gruposParaRenderizar.sort((a, b) => chaveOrdemGrupo(a) - chaveOrdemGrupo(b));
+        const itemAtivo = membrosFamilia[0];
+        const skuAtivo = String(itemAtivo.sku || itemAtivo.SKU || '').trim();
+        const trId = `linha-${prefixoTabela}-${idx}-${skuAtivo}`;
 
-        const skusParaAtualizarPreco = [];
+        const precoAvistaInicial = parseFloat(itemAtivo.preco_avista || itemAtivo.precoAvista || itemAtivo.valor || 0);
+        const precoParceladoInicial = parseFloat(itemAtivo.preco_parcelado || itemAtivo.precoParcelado || (precoAvistaInicial * 1.05));
 
-        gruposParaRenderizar.forEach((grupo, index) => {
-            const itemPrincipal = grupo.itens[0]; 
-            const skuPrincipal = String(itemPrincipal.sku || itemPrincipal.SKU).trim();
-            const emPromocao = isProdutoPromocao(itemPrincipal);
-            skusParaAtualizarPreco.push(skuPrincipal);
+        const tr = document.createElement('tr');
+        tr.id = trId;
+        tr.className = 'bg-white border-b border-slate-200 transition-colors';
 
-            const nomeExibicaoTabela = grupo.isFamilia ? grupo.nome.toUpperCase() : (itemPrincipal.produto || itemPrincipal.DESCRIÇÃO || "Item").toUpperCase();
-            const idUnicoLinha = `${corpo.id}-linha-${index}`;
-            let htmlSKU = "";
-            
-            if (grupo.isFamilia && grupo.itens.length > 1) {
-                htmlSKU = `<select class="w-[80px] bg-white border ${emPromocao ? 'border-slate-500 text-slate-900' : 'border-blue-300 text-blue-800'} rounded-sm px-1 py-1 text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-sm select-tabela-estiloso" 
-                   onchange="atualizarLinhaDaTabela(this, '${idUnicoLinha}')">`;
-                grupo.itens.forEach(item => {
-                    const s = String(item.sku || item.SKU).trim();
-                    const rotulo = isProdutoPromocao(item) ? `${s} ★` : s;
-                    htmlSKU += `<option value="${s}">${rotulo}</option>`;
-                });
-                htmlSKU += `</select>`;
-            } else {
-                htmlSKU = `<span class="sku-texto font-mono text-sm ${emPromocao ? 'text-white' : 'text-slate-900'}">${skuPrincipal}</span>`;
-            }
+        let htmlEquipamento = '';
+        if (membrosFamilia.length > 1) {
+            const optionsHtml = membrosFamilia.map(m => {
+                const s = String(m.sku || m.SKU || '').trim();
+                const desc = m.produto || m.DESCRIÇÃO || s;
+                return `<option value="${s}">${desc}</option>`;
+            }).join('');
 
-            const trClasses = emPromocao
-                ? 'bg-[#030717] hover:bg-[#0d1530] text-white transition-colors'
-                : 'hover:bg-blue-50 transition-colors';
-            const tdBorder = emPromocao ? 'border-slate-700' : 'border-slate-200';
-            const spinnerCor = emPromocao ? 'text-slate-400' : 'text-slate-300';
+            htmlEquipamento = `
+                <div class="equipamento-wrapper flex items-center justify-between gap-2">
+                    <select onchange="atualizarLinhaDaTabela(this, '${trId}')" class="select-tabela-estiloso w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer">
+                        ${optionsHtml}
+                    </select>
+                </div>`;
+        } else {
+            const descricao = itemAtivo.produto || itemAtivo.DESCRIÇÃO || '-';
+            htmlEquipamento = `
+                <div class="equipamento-wrapper flex items-center justify-between gap-2">
+                    <span class="font-medium text-slate-800">${descricao}</span>
+                </div>`;
+        }
 
-            const linha = `
-                <tr class="${trClasses}" id="${idUnicoLinha}">
-                    <td class="border ${tdBorder} px-2 py-2 text-center">
-                        <input type="number" min="0" data-sku="${skuPrincipal}" 
-                            onchange="atualizarResumo()" onkeyup="atualizarResumo()"
-                            class="qtd-input w-12 text-center bg-white text-slate-900 font-bold border ${emPromocao ? 'border-slate-500' : 'border-slate-200'} rounded-sm outline-none focus:border-blue-600">
-                    </td>
-                    <td class="border ${tdBorder} px-1 py-1 text-center font-bold">
-                        ${htmlSKU}
-                    </td>
-                    <td class="border ${tdBorder} px-4 py-2 font-bold ${emPromocao ? 'text-white' : 'text-slate-900'} desc-col text-md">
-                        ${nomeExibicaoTabela}
-                    </td>
-                    <td class="border ${tdBorder} px-4 py-2 text-center estoque-col text-sm font-bold">
-                        ${itemPrincipal.estoque || itemPrincipal.ESTOQUE || 0}
-                    </td>
-                    <td class="border ${tdBorder} px-3 py-2 text-center font-bold ${emPromocao ? 'text-white' : 'text-slate-900'} preco-avista-col">
-                        <i class="fas fa-spinner fa-spin ${spinnerCor} text-[10px]"></i>
-                    </td>
-                    <td class="border ${tdBorder} px-3 py-2 text-center font-bold ${emPromocao ? 'text-white' : 'text-slate-600'} preco-parcelado-col">
-                        <i class="fas fa-spinner fa-spin ${spinnerCor} text-[10px]"></i>
-                    </td>
-                </tr>`;
-            corpo.innerHTML += linha;
-        });
+        tr.innerHTML = `
+            <td class="border p-2 sm:p-3 text-center">
+                <input type="number" min="0" data-sku="${skuAtivo}" oninput="atualizarResumo()" placeholder="0"
+                    class="qtd-input w-14 text-center border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none">
+            </td>
+            <td class="border p-2 sm:p-3 text-center font-mono text-xs font-bold text-slate-600 sku-col">${skuAtivo}</td>
+            <td class="border p-2 sm:p-3">${htmlEquipamento}</td>
+            <td class="border p-2 sm:p-3 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo, skuAtivo)}</td>
+            <td class="border p-2 sm:p-3 text-center font-mono font-bold text-slate-800 preco-avista-col">
+                ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </td>
+            <td class="border p-2 sm:p-3 text-center font-mono text-slate-600 preco-parcelado-col">
+                ${precoParceladoInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </td>
+        `;
 
-        buscarPrecosBaseTabela(skusParaAtualizarPreco);
-
-    } else {
-        container.classList.add('hidden');
-    }
+        tbody.appendChild(tr);
+        aplicarEstiloPromocaoLinha(tr, itemAtivo);
+    });
 };
+
+const popularTabela = window.popularTabela;
 
 window.atualizarResumo = function() {
     const inputsQtd = document.querySelectorAll('.qtd-input');
@@ -1105,54 +1145,47 @@ window.atualizarResumo = function() {
     agendarCalculoAPI();
 };
 
-window.atualizarLinhaDaTabela = function(selectElement, idLinha) {
-    const skuSelecionado = selectElement.value;
-    const linha = document.getElementById(idLinha);
-    const produtoData = produtos.find(p => String(p.sku || p.SKU).trim() === String(skuSelecionado).trim());
-    
-    if (produtoData && linha) {
-        const emPromocao = isProdutoPromocao(produtoData);
+window.atualizarLinhaDaTabela = function(selectElement, trId) {
+    const tr = document.getElementById(trId);
+    if (!tr || !selectElement) return;
 
-        linha.className = emPromocao
-            ? 'bg-[#030717] hover:bg-[#0d1530] text-white transition-colors'
-            : 'hover:bg-blue-50 transition-colors';
+    const novoSku = String(selectElement.value || '').trim();
+    const produto = (produtos || []).find(p => String(p.sku || p.SKU || '').trim() === novoSku);
+    if (!produto) return;
 
-        linha.querySelectorAll('td').forEach(td => {
-            td.classList.toggle('border-slate-700', emPromocao);
-            td.classList.toggle('border-slate-200', !emPromocao);
-        });
+    // 1. Atualiza o data-sku do input de quantidade
+    const inputQtd = tr.querySelector('.qtd-input');
+    if (inputQtd) {
+        inputQtd.setAttribute('data-sku', novoSku);
+    }
 
-        const descCol = linha.querySelector('.desc-col');
-        if (descCol) {
-            descCol.classList.toggle('text-white', emPromocao);
-            descCol.classList.toggle('text-slate-900', !emPromocao);
-        }
+    // 2. Atualiza a célula de SKU
+    const tdSku = tr.querySelector('.sku-col');
+    if (tdSku) {
+        tdSku.innerText = novoSku;
+    }
 
-        const avistaCol = linha.querySelector('.preco-avista-col');
-        if (avistaCol) {
-            avistaCol.classList.toggle('text-white', emPromocao);
-            avistaCol.classList.toggle('text-slate-900', !emPromocao);
-            avistaCol.innerHTML = `<i class="fas fa-spinner fa-spin ${emPromocao ? 'text-slate-400' : 'text-slate-300'} text-[10px]"></i>`;
-        }
+    // 3. Atualiza o badge de estoque / agendamento
+    const tdEstoque = tr.querySelector('.estoque-col');
+    if (tdEstoque) {
+        tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto, novoSku);
+    }
 
-        const parceladoCol = linha.querySelector('.preco-parcelado-col');
-        if (parceladoCol) {
-            parceladoCol.classList.toggle('text-white', emPromocao);
-            parceladoCol.classList.toggle('text-slate-600', !emPromocao);
-            parceladoCol.innerHTML = `<i class="fas fa-spinner fa-spin ${emPromocao ? 'text-slate-400' : 'text-slate-300'} text-[10px]"></i>`;
-        }
+    // 4. Atualiza preços base antes do recálculo da API
+    const precoAvista = parseFloat(produto.preco_avista || produto.precoAvista || produto.valor || 0);
+    const precoParcelado = parseFloat(produto.preco_parcelado || produto.precoParcelado || (precoAvista * 1.05));
 
-        const inputQtd = linha.querySelector('.qtd-input');
-        if (inputQtd) {
-            inputQtd.setAttribute('data-sku', skuSelecionado);
-            inputQtd.classList.toggle('border-slate-500', emPromocao);
-            inputQtd.classList.toggle('border-slate-200', !emPromocao);
-        }
+    const tdAvista = tr.querySelector('.preco-avista-col');
+    const tdParcelado = tr.querySelector('.preco-parcelado-col');
+    if (tdAvista) tdAvista.innerText = precoAvista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    if (tdParcelado) tdParcelado.innerText = precoParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-        linha.querySelector('.estoque-col').innerText = `${produtoData.estoque || produtoData.ESTOQUE || 0}`;
-        
-        buscarPrecosBaseTabela([skuSelecionado]); 
-        agendarCalculoAPI(); 
+    // 5. Atualiza o filete lateral âmbar e o selo Promo conforme o SKU escolhido
+    aplicarEstiloPromocaoLinha(tr, produto);
+
+    // 6. Dispara recálculo da API e atualiza o resumo/estado salvo da marca
+    if (typeof window.atualizarResumo === 'function') {
+        window.atualizarResumo();
     }
 };
 
