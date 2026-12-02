@@ -368,7 +368,16 @@ function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toUpperCase();
-    const tipoCampo = String(produto?.tipo || produto?.categoria || produto?.subtipo || '').toUpperCase();
+    const tipoCampo = String(produto?.tipo || produto?.categoria || produto?.subtipo || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+    const marca = String(produto?.marca || produto?.MARCA || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .trim();
+
     const texto = `${desc} ${tipoCampo}`;
 
     const isGrelha = /\b(GRELHA|PAINEL)\b/.test(texto);
@@ -381,7 +390,6 @@ function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
         if (is1Via) return 4;
         if (is4Vias) return 6;
 
-        // Verifica se há vínculo explícito por SKU/referência com algum K7 1V da lista
         const refPai = String(produto?.sku_pai || produto?.vinculo || produto?.evaporadora_sku || '').trim();
         if (refPai && listaCompleta.length > 0) {
             const pai = listaCompleta.find(item => String(item?.sku || item?.SKU || '').trim() === refPai);
@@ -393,8 +401,12 @@ function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
         return 6;
     }
 
-    // 2. Blacks (antes de HW para que "HW BLACK" caia aqui)
-    if (/\b(BLACK|PRETO|PRETA)\b/.test(texto)) return 2;
+    // 2. Blacks (inclui LG Artcool e Gree Diamond, avaliados antes de HW)
+    const isBlackPadrao = /\b(BLACK|PRETO|PRETA)\b/.test(texto);
+    const isLgArtcool = (marca.includes('LG') || !marca) && /\bART\s*COOL\b/.test(texto);
+    const isGreeDiamond = (marca.includes('GREE') || !marca) && /\bDIAMOND\b/.test(texto);
+
+    if (isBlackPadrao || isLgArtcool || isGreeDiamond) return 2;
 
     // 1. HW (Hi-Wall)
     if (/\b(HW|HI\s*WALL|HI-WALL|WINDFREE)\b/.test(texto)) return 1;
@@ -402,7 +414,7 @@ function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
     // 3. K7 1V
     if (is1Via) return 3;
 
-    // 5. K7 4V (inclui cassetes genéricos sem 1V)
+    // 5. K7 4V
     if (is4Vias || /\b(K7|CASSETE)\b/.test(texto)) return 5;
 
     // 7. Outros (Duto, Piso-Teto, Console, etc.)
