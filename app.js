@@ -334,6 +334,162 @@ function aplicarEstiloPromocaoLinha(tr, produto) {
     }
 }
 
+function extrairBtuOrdenacao(produto) {
+    const btuCampo = parseInt(produto?.btu || produto?.BTU || produto?.capacidade || 0);
+    if (btuCampo > 0) return btuCampo;
+
+    const desc = String(produto?.produto || produto?.DESCRIÇÃO || '').toUpperCase();
+    const matchMilhar = desc.match(/(\d{1,2})[.,](\d{3})/);
+    if (matchMilhar) return parseInt(matchMilhar[1] + matchMilhar[2]);
+
+    const matchDireto = desc.match(/\b(7000|9000|12000|15000|18000|21000|22000|24000|27000|30000|36000|48000|60000)\b/);
+    if (matchDireto) return parseInt(matchDireto[1]);
+
+    const matchK = desc.match(/\b(\d{1,2})\s*K\b/);
+    if (matchK) return parseInt(matchK[1]) * 1000;
+
+    return 999999;
+}
+
+function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
+    const desc = String(produto?.produto || produto?.DESCRIÇÃO || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+    const tipoCampo = String(produto?.tipo || produto?.categoria || produto?.subtipo || '').toUpperCase();
+    const texto = `${desc} ${tipoCampo}`;
+
+    const isGrelha = /\b(GRELHA|PAINEL)\b/.test(texto);
+    const is1Via = /\b(1\s*V|1\s*VIA|1-VIA|1_VIA|CASSETE\s*1|K7\s*1)\b/.test(texto);
+    const is4Vias = /\b(4\s*V|4\s*VIAS|4-VIAS|4_VIAS|CASSETE\s*4|K7\s*4|MINI\s*CASSETE|CASSETE\s*COMPACTO)\b/.test(texto);
+
+    // 4. Grelhas conectadas no K7 1V
+    // 6. Grelhas conectadas no K7 4V
+    if (isGrelha) {
+        if (is1Via) return 4;
+        if (is4Vias) return 6;
+
+        // Verifica se há vínculo explícito por SKU/referência com algum K7 1V da lista
+        const refPai = String(produto?.sku_pai || produto?.vinculo || produto?.evaporadora_sku || '').trim();
+        if (refPai && listaCompleta.length > 0) {
+            const pai = listaCompleta.find(item => String(item?.sku || item?.SKU || '').trim() === refPai);
+            if (pai) {
+                const descPai = String(pai?.produto || pai?.DESCRIÇÃO || '').toUpperCase();
+                if (/\b(1\s*V|1\s*VIA|1-VIA|CASSETE\s*1|K7\s*1)\b/.test(descPai)) return 4;
+            }
+        }
+        return 6;
+    }
+
+    // 2. Blacks (antes de HW para que "HW BLACK" caia aqui)
+    if (/\b(BLACK|PRETO|PRETA)\b/.test(texto)) return 2;
+
+    // 1. HW (Hi-Wall)
+    if (/\b(HW|HI\s*WALL|HI-WALL|WINDFREE)\b/.test(texto)) return 1;
+
+    // 3. K7 1V
+    if (is1Via) return 3;
+
+    // 5. K7 4V (inclui cassetes genéricos sem 1V)
+    if (is4Vias || /\b(K7|CASSETE)\b/.test(texto)) return 5;
+
+    // 7. Outros (Duto, Piso-Teto, Console, etc.)
+    return 7;
+}
+
+function ordenarEvaporadoras(listaItens) {
+    return [...listaItens].sort((a, b) => {
+        const prioA = obterPrioridadeEvaporadora(a, listaItens);
+        const prioB = obterPrioridadeEvaporadora(b, listaItens);
+        if (prioA !== prioB) return prioA - prioB;
+
+        const btuA = extrairBtuOrdenacao(a);
+        const btuB = extrairBtuOrdenacao(b);
+        if (btuA !== btuB) return btuA - btuB;
+
+        const descA = String(a?.produto || a?.DESCRIÇÃO || '');
+        const descB = String(b?.produto || b?.DESCRIÇÃO || '');
+        return descA.localeCompare(descB, 'pt-BR');
+    });
+}
+
+window.fecharDropdownsSkuTabela = function() {
+    document.querySelectorAll('.sku-dropdown-menu').forEach(menu => {
+        menu.classList.add('hidden');
+    });
+    document.querySelectorAll('.sku-chevron').forEach(icon => {
+        icon.classList.remove('rotate-180');
+    });
+};
+
+window.toggleDropdownSkuTabela = function(event, trId) {
+    event.stopPropagation();
+
+    const tr = document.getElementById(trId);
+    if (!tr) return;
+
+    const trigger = tr.querySelector('.sku-dropdown-trigger');
+    const menu = tr.querySelector('.sku-dropdown-menu');
+    const chevron = tr.querySelector('.sku-chevron');
+    if (!trigger || !menu) return;
+
+    const estavaAberto = !menu.classList.contains('hidden');
+    window.fecharDropdownsSkuTabela();
+
+    if (estavaAberto) return;
+
+    // Posiciona via fixed para não ser cortado pelo overflow-y-auto da tabela
+    const rect = trigger.getBoundingClientRect();
+    menu.style.minWidth = `${Math.max(rect.width, 130)}px`;
+    menu.style.left = `${rect.left}px`;
+    menu.classList.remove('hidden');
+
+    const alturaMenu = menu.offsetHeight || 160;
+    const espacoAbaixo = window.innerHeight - rect.bottom;
+
+    if (espacoAbaixo < alturaMenu + 12 && rect.top > alturaMenu + 12) {
+        menu.style.top = `${rect.top - alturaMenu - 4}px`;
+    } else {
+        menu.style.top = `${rect.bottom + 4}px`;
+    }
+
+    if (chevron) chevron.classList.add('rotate-180');
+};
+
+window.selecionarSkuTabela = function(event, trId, novoSku) {
+    event.stopPropagation();
+
+    const tr = document.getElementById(trId);
+    if (!tr) return;
+
+    const textoTrigger = tr.querySelector('.sku-selected-text');
+    if (textoTrigger) textoTrigger.innerText = novoSku;
+
+    tr.querySelectorAll('.sku-dropdown-option').forEach(opt => {
+        const isAtivo = opt.getAttribute('data-sku-option') === novoSku;
+        const checkIcon = opt.querySelector('.sku-check');
+        if (isAtivo) {
+            opt.classList.add('bg-blue-50', 'text-blue-700');
+            opt.classList.remove('text-slate-700');
+            if (checkIcon) checkIcon.classList.remove('hidden');
+        } else {
+            opt.classList.remove('bg-blue-50', 'text-blue-700');
+            opt.classList.add('text-slate-700');
+            if (checkIcon) checkIcon.classList.add('hidden');
+        }
+    });
+
+    window.fecharDropdownsSkuTabela();
+    window.atualizarLinhaDaTabela(novoSku, trId);
+};
+
+if (!window._eventosSkuDropdownRegistrados) {
+    window._eventosSkuDropdownRegistrados = true;
+    document.addEventListener('click', () => window.fecharDropdownsSkuTabela());
+    window.addEventListener('scroll', () => window.fecharDropdownsSkuTabela(), true);
+    window.addEventListener('resize', () => window.fecharDropdownsSkuTabela());
+}
+
 function atualizarEstiloSelectMarcas() {
     const marcasComPromo = new Set(
         (produtos || [])
@@ -1041,10 +1197,14 @@ window.popularTabela = function(listaItens, tbody, container) {
 
     if (container) container.classList.remove('hidden');
 
-    const skusJaRenderizados = new Set();
     const prefixoTabela = tbody.id || 'tab';
+    const itensProcessados = prefixoTabela === 'corpo-tabela-evap'
+        ? ordenarEvaporadoras(listaItens)
+        : listaItens;
 
-    listaItens.forEach((produto, idx) => {
+    const skusJaRenderizados = new Set();
+
+    itensProcessados.forEach((produto, idx) => {
         const skuPrincipal = String(produto.sku || produto.SKU || '').trim();
         if (!skuPrincipal || skusJaRenderizados.has(skuPrincipal)) return;
 
@@ -1053,7 +1213,7 @@ window.popularTabela = function(listaItens, tbody, container) {
         let membrosFamilia = [produto];
 
         if (familiaInfo) {
-            const irmaos = listaItens
+            const irmaos = itensProcessados
                 .filter(p => familiaInfo.skus.includes(String(p.sku || p.SKU || '').trim()))
                 .sort((a, b) => {
                     const skuA = String(a.sku || a.SKU || '').trim();
@@ -1073,6 +1233,7 @@ window.popularTabela = function(listaItens, tbody, container) {
 
         const itemAtivo = membrosFamilia[0];
         const skuAtivo = String(itemAtivo.sku || itemAtivo.SKU || '').trim();
+        const descricaoAtiva = itemAtivo.produto || itemAtivo.DESCRIÇÃO || '-';
         const trId = `linha-${prefixoTabela}-${idx}-${skuAtivo}`;
 
         const precoAvistaInicial = parseFloat(itemAtivo.preco_avista || itemAtivo.precoAvista || itemAtivo.valor || 0);
@@ -1082,25 +1243,30 @@ window.popularTabela = function(listaItens, tbody, container) {
         tr.id = trId;
         tr.className = 'bg-white border-b border-slate-200 transition-colors';
 
-        let htmlEquipamento = '';
+        // Dropdown customizado com divs e borda azul na coluna SKU quando houver família
+        let htmlSku = skuAtivo;
         if (membrosFamilia.length > 1) {
-            const optionsHtml = membrosFamilia.map(m => {
+            const optionsHtml = membrosFamilia.map((m, i) => {
                 const s = String(m.sku || m.SKU || '').trim();
-                const desc = m.produto || m.DESCRIÇÃO || s;
-                return `<option value="${s}">${desc}</option>`;
+                const isFirst = i === 0;
+                return `
+                    <div data-sku-option="${s}" onclick="selecionarSkuTabela(event, '${trId}', '${s}')"
+                        class="sku-dropdown-option px-2.5 py-1.5 font-mono text-xs font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors ${isFirst ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'}">
+                        <span>${s}</span>
+                        <i class="fas fa-check text-[10px] text-blue-600 sku-check ${isFirst ? '' : 'hidden'}"></i>
+                    </div>`;
             }).join('');
 
-            htmlEquipamento = `
-                <div class="equipamento-wrapper flex items-center justify-between gap-2">
-                    <select onchange="atualizarLinhaDaTabela(this, '${trId}')" class="select-tabela-estiloso w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-500 cursor-pointer">
+            htmlSku = `
+                <div class="relative inline-block text-left">
+                    <div role="button" tabindex="0" onclick="toggleDropdownSkuTabela(event, '${trId}')"
+                        class="sku-dropdown-trigger inline-flex items-center justify-between gap-2 min-w-[115px] bg-white border border-blue-500 hover:border-blue-600 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-slate-800 cursor-pointer select-none transition-colors shadow-2xs">
+                        <span class="sku-selected-text">${skuAtivo}</span>
+                        <i class="fas fa-chevron-down text-[10px] text-blue-600 transition-transform duration-150 sku-chevron"></i>
+                    </div>
+                    <div class="sku-dropdown-menu hidden fixed z-[999] bg-white border border-blue-500 rounded-md shadow-lg py-1 max-h-52 overflow-y-auto custom-scrollbar text-left">
                         ${optionsHtml}
-                    </select>
-                </div>`;
-        } else {
-            const descricao = itemAtivo.produto || itemAtivo.DESCRIÇÃO || '-';
-            htmlEquipamento = `
-                <div class="equipamento-wrapper flex items-center justify-between gap-2">
-                    <span class="font-medium text-slate-800">${descricao}</span>
+                    </div>
                 </div>`;
         }
 
@@ -1109,8 +1275,12 @@ window.popularTabela = function(listaItens, tbody, container) {
                 <input type="number" min="0" data-sku="${skuAtivo}" oninput="atualizarResumo()" placeholder="0"
                     class="qtd-input w-14 text-center border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none">
             </td>
-            <td class="border p-2 sm:p-3 text-center font-mono text-xs font-bold text-slate-600 sku-col">${skuAtivo}</td>
-            <td class="border p-2 sm:p-3">${htmlEquipamento}</td>
+            <td class="border p-2 sm:p-3 text-center font-mono text-xs font-bold text-slate-600 sku-col">${htmlSku}</td>
+            <td class="border p-2 sm:p-3">
+                <div class="equipamento-wrapper flex items-center justify-between gap-2">
+                    <span class="equipamento-nome font-medium text-slate-800">${descricaoAtiva}</span>
+                </div>
+            </td>
             <td class="border p-2 sm:p-3 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
             <td class="border p-2 sm:p-3 text-center font-mono font-bold text-slate-800 preco-avista-col">
                 ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
@@ -1162,29 +1332,36 @@ window.atualizarResumo = function() {
     agendarCalculoAPI();
 };
 
-window.atualizarLinhaDaTabela = function(selectElement, trId) {
+window.atualizarLinhaDaTabela = function(skuOuElemento, trId) {
     const tr = document.getElementById(trId);
-    if (!tr || !selectElement) return;
+    if (!tr || !skuOuElemento) return;
 
-    const novoSku = String(selectElement.value || '').trim();
+    const novoSku = typeof skuOuElemento === 'string'
+        ? skuOuElemento.trim()
+        : String(skuOuElemento.value || '').trim();
+
     const produto = (produtos || []).find(p => String(p.sku || p.SKU || '').trim() === novoSku);
     if (!produto) return;
 
+    // 1. Atualiza o data-sku do input de quantidade
     const inputQtd = tr.querySelector('.qtd-input');
     if (inputQtd) {
         inputQtd.setAttribute('data-sku', novoSku);
     }
 
-    const tdSku = tr.querySelector('.sku-col');
-    if (tdSku) {
-        tdSku.innerText = novoSku;
+    // 2. Atualiza o texto na coluna Equipamento
+    const spanEquipamento = tr.querySelector('.equipamento-nome');
+    if (spanEquipamento) {
+        spanEquipamento.innerText = produto.produto || produto.DESCRIÇÃO || '-';
     }
 
+    // 3. Atualiza o estoque
     const tdEstoque = tr.querySelector('.estoque-col');
     if (tdEstoque) {
         tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto);
     }
 
+    // 4. Atualiza os preços base
     const precoAvista = parseFloat(produto.preco_avista || produto.precoAvista || produto.valor || 0);
     const precoParcelado = parseFloat(produto.preco_parcelado || produto.precoParcelado || (precoAvista * 1.05));
 
@@ -1193,8 +1370,10 @@ window.atualizarLinhaDaTabela = function(selectElement, trId) {
     if (tdAvista) tdAvista.innerText = precoAvista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     if (tdParcelado) tdParcelado.innerText = precoParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+    // 5. Reavalia o filete lateral âmbar e o selo Promo
     aplicarEstiloPromocaoLinha(tr, produto);
 
+    // 6. Recalcula a cotação e o resumo
     if (typeof window.atualizarResumo === 'function') {
         window.atualizarResumo();
     }
