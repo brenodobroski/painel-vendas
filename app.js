@@ -295,19 +295,9 @@ function atualizarBadgesAbas() {
     });
 }
 
-function gerarHtmlBadgeEstoque(produto, sku) {
-    const estoque = parseInt(produto?.estoque || produto?.ESTOQUE || 0);
-    const agendado = (typeof agendamentoMap !== 'undefined' && agendamentoMap)
-        ? agendamentoMap[String(sku).trim()]
-        : null;
-
-    if (estoque > 0) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-green-100 text-green-800 border border-green-200">${estoque} un.</span>`;
-    }
-    if (agendado) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">${agendado.quinzena}</span>`;
-    }
-    return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">A Confirmar</span>`;
+function gerarHtmlBadgeEstoque(produto) {
+    const estoque = parseInt(produto?.estoque ?? produto?.ESTOQUE ?? 0) || 0;
+    return `<span class="font-mono font-bold text-slate-700">${estoque}</span>`;
 }
 
 function aplicarEstiloPromocaoLinha(tr, produto) {
@@ -1025,6 +1015,18 @@ function chaveOrdemGrupo(grupo) {
     return semFamilia + tipoPrio * 10000 + btu;
 }
 
+function encontrarFamiliaDoSku(sku) {
+    if (typeof familiasConfig === 'undefined' || !familiasConfig) return null;
+    const skuStr = String(sku).trim();
+
+    for (const [nomeFamilia, skus] of Object.entries(familiasConfig)) {
+        if (Array.isArray(skus) && skus.includes(skuStr)) {
+            return { nome: nomeFamilia, skus };
+        }
+    }
+    return null;
+}
+
 // ==========================================
 // RENDERIZAÇÃO DA TABELA
 // ==========================================
@@ -1046,18 +1048,19 @@ window.popularTabela = function(listaItens, tbody, container) {
         const skuPrincipal = String(produto.sku || produto.SKU || '').trim();
         if (!skuPrincipal || skusJaRenderizados.has(skuPrincipal)) return;
 
-        // Agrupa SKUs que pertencem à mesma família
-        const idFamilia = produto.familia_id || produto.familia || null;
+        // Agrupa os SKUs pertencentes à mesma família em familiasConfig
+        const familiaInfo = encontrarFamiliaDoSku(skuPrincipal);
         let membrosFamilia = [produto];
 
-        if (idFamilia) {
-            const irmaos = listaItens.filter(p => (p.familia_id || p.familia) === idFamilia);
-            if (irmaos.length > 1) {
-                membrosFamilia = irmaos;
-            }
-        } else if (typeof familiasMap !== 'undefined' && familiasMap && familiasMap[skuPrincipal]) {
-            const listaSkusFamilia = familiasMap[skuPrincipal];
-            const irmaos = listaItens.filter(p => listaSkusFamilia.includes(String(p.sku || p.SKU || '').trim()));
+        if (familiaInfo) {
+            const irmaos = listaItens
+                .filter(p => familiaInfo.skus.includes(String(p.sku || p.SKU || '').trim()))
+                .sort((a, b) => {
+                    const skuA = String(a.sku || a.SKU || '').trim();
+                    const skuB = String(b.sku || b.SKU || '').trim();
+                    return familiaInfo.skus.indexOf(skuA) - familiaInfo.skus.indexOf(skuB);
+                });
+
             if (irmaos.length > 1) {
                 membrosFamilia = irmaos;
             }
@@ -1108,7 +1111,7 @@ window.popularTabela = function(listaItens, tbody, container) {
             </td>
             <td class="border p-2 sm:p-3 text-center font-mono text-xs font-bold text-slate-600 sku-col">${skuAtivo}</td>
             <td class="border p-2 sm:p-3">${htmlEquipamento}</td>
-            <td class="border p-2 sm:p-3 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo, skuAtivo)}</td>
+            <td class="border p-2 sm:p-3 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
             <td class="border p-2 sm:p-3 text-center font-mono font-bold text-slate-800 preco-avista-col">
                 ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </td>
@@ -1121,7 +1124,7 @@ window.popularTabela = function(listaItens, tbody, container) {
         aplicarEstiloPromocaoLinha(tr, itemAtivo);
     });
 };
-
+window.populartabela = window.popularTabela;
 const popularTabela = window.popularTabela;
 
 window.atualizarResumo = function() {
@@ -1167,25 +1170,21 @@ window.atualizarLinhaDaTabela = function(selectElement, trId) {
     const produto = (produtos || []).find(p => String(p.sku || p.SKU || '').trim() === novoSku);
     if (!produto) return;
 
-    // 1. Atualiza o data-sku do input de quantidade
     const inputQtd = tr.querySelector('.qtd-input');
     if (inputQtd) {
         inputQtd.setAttribute('data-sku', novoSku);
     }
 
-    // 2. Atualiza a célula de SKU
     const tdSku = tr.querySelector('.sku-col');
     if (tdSku) {
         tdSku.innerText = novoSku;
     }
 
-    // 3. Atualiza o badge de estoque / agendamento
     const tdEstoque = tr.querySelector('.estoque-col');
     if (tdEstoque) {
-        tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto, novoSku);
+        tdEstoque.innerHTML = gerarHtmlBadgeEstoque(produto);
     }
 
-    // 4. Atualiza preços base antes do recálculo da API
     const precoAvista = parseFloat(produto.preco_avista || produto.precoAvista || produto.valor || 0);
     const precoParcelado = parseFloat(produto.preco_parcelado || produto.precoParcelado || (precoAvista * 1.05));
 
@@ -1194,10 +1193,8 @@ window.atualizarLinhaDaTabela = function(selectElement, trId) {
     if (tdAvista) tdAvista.innerText = precoAvista.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     if (tdParcelado) tdParcelado.innerText = precoParcelado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-    // 5. Atualiza o filete lateral âmbar e o selo Promo conforme o SKU escolhido
     aplicarEstiloPromocaoLinha(tr, produto);
 
-    // 6. Dispara recálculo da API e atualiza o resumo/estado salvo da marca
     if (typeof window.atualizarResumo === 'function') {
         window.atualizarResumo();
     }
