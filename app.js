@@ -339,16 +339,28 @@ function extrairBtuOrdenacao(produto) {
     if (btuCampo > 0) return btuCampo;
 
     const desc = String(produto?.produto || produto?.DESCRIÇÃO || '').toUpperCase();
-    const matchMilhar = desc.match(/(\d{1,2})[.,](\d{3})/);
+    const matchMilhar = desc.match(/(\d{2,3})[.,](\d{3})/);
     if (matchMilhar) return parseInt(matchMilhar[1] + matchMilhar[2]);
 
-    const matchDireto = desc.match(/\b(7000|9000|12000|15000|18000|21000|22000|24000|27000|30000|36000|48000|60000)\b/);
+    const matchDireto = desc.match(/\b(7000|9000|12000|14000|15000|16000|18000|20000|21000|22000|24000|27000|28000|30000|34000|36000|42000|48000|54000|60000)\b/);
     if (matchDireto) return parseInt(matchDireto[1]);
 
     const matchK = desc.match(/\b(\d{1,2})\s*K\b/);
     if (matchK) return parseInt(matchK[1]) * 1000;
 
     return 999999;
+}
+
+function ordenarCondensadoras(listaItens) {
+    return [...listaItens].sort((a, b) => {
+        const btuA = extrairBtuOrdenacao(a);
+        const btuB = extrairBtuOrdenacao(b);
+        if (btuA !== btuB) return btuA - btuB;
+
+        const descA = String(a?.produto || a?.DESCRIÇÃO || '');
+        const descB = String(b?.produto || b?.DESCRIÇÃO || '');
+        return descA.localeCompare(descB, 'pt-BR');
+    });
 }
 
 function obterPrioridadeEvaporadora(produto, listaCompleta = []) {
@@ -440,7 +452,7 @@ window.toggleDropdownSkuTabela = function(event, trId) {
 
     // Posiciona via fixed para não ser cortado pelo overflow-y-auto da tabela
     const rect = trigger.getBoundingClientRect();
-    menu.style.minWidth = `${Math.max(rect.width, 130)}px`;
+    menu.style.minWidth = `${Math.max(rect.width, 105)}px`;
     menu.style.left = `${rect.left}px`;
     menu.classList.remove('hidden');
 
@@ -1198,9 +1210,12 @@ window.popularTabela = function(listaItens, tbody, container) {
     if (container) container.classList.remove('hidden');
 
     const prefixoTabela = tbody.id || 'tab';
-    const itensProcessados = prefixoTabela === 'corpo-tabela-evap'
-        ? ordenarEvaporadoras(listaItens)
-        : listaItens;
+    let itensProcessados = listaItens;
+    if (prefixoTabela === 'corpo-tabela-evap') {
+        itensProcessados = ordenarEvaporadoras(listaItens);
+    } else if (prefixoTabela === 'corpo-tabela') {
+        itensProcessados = ordenarCondensadoras(listaItens);
+    }
 
     const skusJaRenderizados = new Set();
 
@@ -1244,7 +1259,7 @@ window.popularTabela = function(listaItens, tbody, container) {
         tr.className = 'bg-white border-b border-slate-200 transition-colors';
 
         // Dropdown customizado com divs e borda azul na coluna SKU quando houver família
-        let htmlSku = skuAtivo;
+       let htmlSku = skuAtivo;
         if (membrosFamilia.length > 1) {
             const optionsHtml = membrosFamilia.map((m, i) => {
                 const s = String(m.sku || m.SKU || '').trim();
@@ -1260,7 +1275,7 @@ window.popularTabela = function(listaItens, tbody, container) {
             htmlSku = `
                 <div class="relative inline-block text-left">
                     <div role="button" tabindex="0" onclick="toggleDropdownSkuTabela(event, '${trId}')"
-                        class="sku-dropdown-trigger inline-flex items-center justify-between gap-2 min-w-[115px] bg-white border border-blue-500 hover:border-blue-600 rounded-md px-2.5 py-1 font-mono text-xs font-bold text-slate-800 cursor-pointer select-none transition-colors shadow-2xs">
+                        class="sku-dropdown-trigger inline-flex items-center justify-between gap-1.5 bg-white border border-blue-500 hover:border-blue-600 rounded-md px-2 py-1 font-mono text-xs font-bold text-slate-800 cursor-pointer select-none transition-colors shadow-2xs">
                         <span class="sku-selected-text">${skuAtivo}</span>
                         <i class="fas fa-chevron-down text-[10px] text-blue-600 transition-transform duration-150 sku-chevron"></i>
                     </div>
@@ -1271,21 +1286,21 @@ window.popularTabela = function(listaItens, tbody, container) {
         }
 
         tr.innerHTML = `
-            <td class="border p-2 sm:p-3 text-center">
+            <td class="border px-2 py-2 text-center">
                 <input type="number" min="0" data-sku="${skuAtivo}" oninput="atualizarResumo()" placeholder="0"
-                    class="qtd-input w-14 text-center border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none">
+                    class="qtd-input w-12 text-center border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800 focus:border-blue-500 outline-none">
             </td>
-            <td class="border p-2 sm:p-3 text-center font-mono text-xs font-bold text-slate-600 sku-col">${htmlSku}</td>
+            <td class="border px-2 py-2 text-center font-mono text-xs font-bold text-slate-600 sku-col">${htmlSku}</td>
             <td class="border p-2 sm:p-3">
                 <div class="equipamento-wrapper flex items-center justify-between gap-2">
                     <span class="equipamento-nome font-medium text-slate-800">${descricaoAtiva}</span>
                 </div>
             </td>
-            <td class="border p-2 sm:p-3 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
-            <td class="border p-2 sm:p-3 text-center font-mono font-bold text-slate-800 preco-avista-col">
+            <td class="border px-2 py-2 text-center estoque-col">${gerarHtmlBadgeEstoque(itemAtivo)}</td>
+            <td class="border px-2 py-2 text-center font-mono font-bold text-slate-800 preco-avista-col">
                 ${precoAvistaInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </td>
-            <td class="border p-2 sm:p-3 text-center font-mono text-slate-600 preco-parcelado-col">
+            <td class="border px-2 py-2 text-center font-mono text-slate-600 preco-parcelado-col">
                 ${precoParceladoInicial.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </td>
         `;

@@ -45,90 +45,119 @@
         -moz-appearance: textfield;
     }
 
-    #sidebar { transition: width 0.3s ease, transform 0.3s ease; }
-    #main-content { transition: margin-left 0.3s ease; }
-    .nav-text, .profile-info, .logo-text { transition: opacity 0.2s ease; }
-    
-    .sidebar-collapsed .nav-text, 
-    .sidebar-collapsed .profile-info, 
-    .sidebar-collapsed .logo-text,
-    .sidebar-collapsed .nav-title {
-        display: none;
+    #sidebar { transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease; }
+    #main-content { transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    @media (min-width: 768px) {
+        #sidebar.sidebar-collapsed {
+            width: 64px !important;
+        }
+        #main-content.sidebar-collapsed-margin {
+            margin-left: 64px !important;
+        }
+        #sidebar.sidebar-collapsed .nav-text,
+        #sidebar.sidebar-collapsed .profile-info,
+        #sidebar.sidebar-collapsed .logo-expanded {
+            display: none !important;
+        }
+        #sidebar:not(.sidebar-collapsed) .logo-collapsed {
+            display: none !important;
+        }
     }
 
-    .sidebar-collapsed { width: 80px !important; }
-    .sidebar-collapsed-margin { margin-left: 80px !important; }
+    @media (max-width: 767px) {
+        .logo-collapsed {
+            display: none !important;
+        }
+    }
     </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
 
     <!-- Header Mobile -->
-    <div class="md:hidden flex items-center justify-between bg-slate-950 text-white p-4 sticky top-0 z-40 shadow-md">
-        <div class="flex items-center">
-            <img class="w-8 rounded-md mr-3" src="./img/logo-site.jpg" alt="Logo Climario">
-            <span class="font-bold text-lg tracking-tight">Climario <span class="text-slate-500 text-sm">Multi</span></span>
+    <div class="md:hidden flex items-center justify-between bg-slate-950 text-white px-4 py-3 sticky top-0 z-40 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+            <img class="h-6 object-contain" src="./img/LOGO_CLIMARIO_NEGATIVO.png" alt="Climario">
         </div>
-        <button onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white focus:outline-none">
-            <i class="fas fa-bars text-2xl"></i>
+        <button onclick="toggleMobileMenu()" class="w-9 h-9 rounded-md flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
+            <i class="fas fa-bars text-lg"></i>
         </button>
     </div>
 
-    <div id="sidebar-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900 bg-opacity-50 z-40 hidden md:hidden backdrop-blur-sm"></div>
+    <div id="sidebar-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/50 z-40 hidden md:hidden backdrop-blur-xs"></div>
+
+    <!-- Tooltip flutuante instantâneo da Sidebar recolhida -->
+    <div id="sidebar-tooltip" class="fixed z-[9999] hidden pointer-events-none bg-slate-950 text-white text-xs font-bold px-2.5 py-1.5 rounded-md border border-slate-700 shadow-lg whitespace-nowrap"></div>
 
     <div class="flex">
         
-        <!-- Sidebar -->
-        <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-800 z-50 transform -translate-x-full md:translate-x-0">
-            <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800 bg-slate-950 overflow-hidden">
-                <div class="flex items-center flex-shrink-0">
-                    <img class="logo-text h-7 object-contain" src="./img/LOGO_CLIMARIO_NEGATIVO.png" alt="Climario">
+        <!-- Sidebar (inicia recolhida no desktop) -->
+        <aside id="sidebar" class="sidebar-collapsed w-64 md:w-60 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-800 z-50 transform -translate-x-full md:translate-x-0 select-none">
+            
+            <!-- Topo da Sidebar -->
+            <div class="h-16 flex items-center px-3 border-b border-slate-800 bg-slate-950">
+                <!-- Estado Recolhido: Logo Compacta Centralizada no Eixo de 40px -->
+                <button type="button" onclick="toggleSidebarDesktop()" data-sidebar-tip="Expandir menu" class="logo-collapsed w-10 h-10 rounded-md flex items-center justify-center hover:bg-slate-800/80 transition-colors mx-auto focus:outline-none">
+                    <img src="./img/LOGO_NEGATIVO.png" alt="Climario" class="w-7 h-7 object-contain">
+                </button>
+
+                <!-- Estado Expandido: Logo Completa + Botão Recolher -->
+                <div class="logo-expanded w-full flex items-center justify-between pl-1.5">
+                    <img src="./img/LOGO_CLIMARIO_NEGATIVO.png" alt="Climario" class="h-6 object-contain">
+                    <button type="button" onclick="toggleSidebarDesktop()" title="Recolher menu" class="hidden md:flex w-8 h-8 rounded-md items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <button type="button" onclick="toggleMobileMenu()" class="md:hidden w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
                 </div>
-                <button onclick="toggleSidebarDesktop()" title="Recolher menu" class="hidden md:flex text-slate-500 hover:text-white p-1 ml-1">
-                    <i id="toggle-icon" class="fas fa-chevron-left"></i>
-                </button>
-                <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
             </div>
             
-            <nav class="flex-1 py-3 space-y-0.5 overflow-y-auto custom-scrollbar overflow-x-hidden">
-                <button onclick="mudarAba('simulador')" id="btn-aba-simulador" title="Novo Orçamento" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium border-l-2 rounded-r-md transition-colors border-blue-400 bg-slate-800 text-slate-200">
-                    <i class="fas fa-chart-bar flex-shrink-0 w-4 text-center"></i>
-                    <span class="nav-text whitespace-nowrap">Novo Orçamento</span>
+            <!-- Navegação Principal (Alinhada no eixo central de 40px) -->
+            <nav class="flex-1 py-3 px-3 space-y-1.5 overflow-y-auto custom-scrollbar">
+                <button type="button" onclick="mudarAba('simulador')" id="btn-aba-simulador" data-sidebar-tip="Novo Orçamento" class="w-full flex items-center rounded-md text-xs font-bold transition-colors bg-slate-800 text-white border border-slate-700/80">
+                    <span class="w-10 h-10 flex items-center justify-center flex-shrink-0 text-blue-400 aba-icon">
+                        <i class="fas fa-calculator text-sm"></i>
+                    </span>
+                    <span class="nav-text whitespace-nowrap pr-3">Novo Orçamento</span>
                 </button>
 
-                <button onclick="mudarAba('solicitacoes')" id="btn-aba-solicitacoes" title="Minhas Solicitações" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-md transition-colors">
-                    <i class="fas fa-clipboard-list flex-shrink-0 w-4 text-center"></i>
-                    <span class="nav-text whitespace-nowrap">Minhas Solicitações</span>
+                <button type="button" onclick="mudarAba('solicitacoes')" id="btn-aba-solicitacoes" data-sidebar-tip="Minhas Solicitações" class="w-full flex items-center rounded-md text-xs font-medium transition-colors text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 border border-transparent">
+                    <span class="w-10 h-10 flex items-center justify-center flex-shrink-0 aba-icon">
+                        <i class="fas fa-clipboard-list text-sm"></i>
+                    </span>
+                    <span class="nav-text whitespace-nowrap pr-3">Minhas Solicitações</span>
                 </button>
 
-                <button onclick="mudarAba('catalogos')" id="btn-aba-catalogos" title="Catálogos" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 border-l-2 border-transparent rounded-r-md transition-colors">
-                    <i class="fas fa-book-open flex-shrink-0 w-4 text-center"></i>
-                    <span class="nav-text whitespace-nowrap">Catálogos</span>
+                <button type="button" onclick="mudarAba('catalogos')" id="btn-aba-catalogos" data-sidebar-tip="Catálogos" class="w-full flex items-center rounded-md text-xs font-medium transition-colors text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 border border-transparent">
+                    <span class="w-10 h-10 flex items-center justify-center flex-shrink-0 aba-icon">
+                        <i class="fas fa-book-open text-sm"></i>
+                    </span>
+                    <span class="nav-text whitespace-nowrap pr-3">Catálogos</span>
                 </button>
             </nav>
 
-            <div class="p-3 border-t border-slate-800 bg-slate-950 overflow-hidden">
-                <div class="flex items-center gap-3 mb-4 px-1">
-                    <div class="w-10 h-10 rounded-md bg-slate-800 flex items-center justify-center font-bold text-sm text-white flex-shrink-0 shadow-inner" id="perfil-iniciais">--</div>
-                    <div class="profile-info overflow-hidden min-w-0">
-                        <p class="text-sm font-bold text-white truncate" id="perfil-nome">Carregando...</p>
-                        <p class="text-[10px] text-slate-500 truncate" id="perfil-email">Aguarde</p>
+            <!-- Rodapé Unificado: Perfil no Avatar + Sair -->
+            <div class="p-3 border-t border-slate-800 bg-slate-950 space-y-1.5">
+                <button type="button" id="btn-meu-perfil" onclick="abrirModalPerfil()" data-sidebar-tip="Meu Perfil" class="w-full flex items-center rounded-md text-left hover:bg-slate-800/80 transition-colors group">
+                    <div id="perfil-iniciais" class="w-10 h-10 rounded-md bg-slate-800 border border-slate-700 group-hover:border-blue-500/60 flex items-center justify-center font-bold text-xs text-slate-200 flex-shrink-0 transition-colors">--</div>
+                    <div class="profile-info overflow-hidden min-w-0 pl-2.5 pr-2">
+                        <p class="text-xs font-bold text-white truncate" id="perfil-nome">Carregando...</p>
+                        <p class="text-[10px] text-slate-400 truncate" id="perfil-email">Meu Perfil</p>
                     </div>
-                </div>
-                <button id="btn-meu-perfil" onclick="abrirModalPerfil()" title="Meu Perfil" class="w-full flex items-center gap-4 px-3 py-2 rounded-md text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors group mb-1">
-                    <i class="fas fa-id-card text-lg flex-shrink-0 w-6 text-center"></i>
-                    <span class="nav-text whitespace-nowrap">Meu Perfil</span>
                 </button>
-                <button id="btn-logout" title="Sair do Sistema" class="w-full flex items-center gap-4 px-3 py-2 rounded-md text-xs font-medium text-red-400 hover:bg-red-950/20 transition-colors group">
-                    <i class="fas fa-sign-out-alt text-lg flex-shrink-0 w-6 text-center"></i>
-                    <span class="nav-text whitespace-nowrap">Sair do Sistema</span>
+
+                <button type="button" id="btn-logout" data-sidebar-tip="Sair do Sistema" class="w-full flex items-center rounded-md text-xs font-medium text-red-400 hover:bg-red-950/30 hover:text-red-300 transition-colors">
+                    <span class="w-10 h-10 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-sign-out-alt text-sm"></i>
+                    </span>
+                    <span class="nav-text whitespace-nowrap pr-3">Sair do Sistema</span>
                 </button>
             </div>
         </aside>
 
-        <!-- Conteúdo Principal -->
-        <main id="main-content" class="flex-1 ml-0 md:ml-64 p-4 md:p-8 min-h-screen w-full overflow-x-hidden">
+        <!-- Conteúdo Principal (inicia com margem de 64px no desktop) -->
+        <main id="main-content" class="sidebar-collapsed-margin flex-1 ml-0 md:ml-60 p-4 md:p-8 min-h-screen w-full overflow-x-hidden">
             <div class="max-w-[1600px] mx-auto space-y-5">
                 
                 <!-- Cabeçalho da Página -->
@@ -178,7 +207,7 @@
                 <!-- SEÇÃO 1: SIMULADOR MULTI-MARCA -->
                 <section id="secao-simulador" class="block space-y-5">
                     
-                    <!-- CARD SUPERIOR DE PARÂMETROS (Visível apenas no modo Geral; some completamente no modo Individual) -->
+                    <!-- CARD SUPERIOR DE PARÂMETROS (Visível apenas no modo Geral) -->
                     <div id="card-parametros-topo" class="bg-white border border-slate-200 rounded-md p-4 sm:p-5">
                         <div id="slot-parametros-topo">
                             <div id="bloco-parametros-comerciais" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
@@ -370,12 +399,12 @@
                                                 <table class="w-full text-left text-xs sm:text-sm border-collapse whitespace-nowrap">
                                                     <thead class="bg-slate-100 text-slate-600 font-bold border-b sticky top-0 z-10">
                                                         <tr>
-                                                            <th class="border p-2 sm:p-3 w-20 text-center">Qtd</th>
-                                                            <th class="border p-2 sm:p-3 text-center">SKU</th>
+                                                            <th class="border px-2 py-2.5 w-16 text-center">Qtd</th>
+                                                            <th class="border px-2 py-2.5 w-24 text-center">SKU</th>
                                                             <th class="border p-2 sm:p-3">Equipamento</th>
-                                                            <th class="border p-2 sm:p-3 text-center">Estoque</th>
-                                                            <th class="border p-2 sm:p-3 text-center">À Vista</th>
-                                                            <th class="border p-2 sm:p-3 text-center">Parcelado</th>
+                                                            <th class="border px-2 py-2.5 w-20 text-center">Estoque</th>
+                                                            <th class="border px-2 py-2.5 w-28 text-center">À Vista</th>
+                                                            <th class="border px-2 py-2.5 w-28 text-center">Parcelado</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="corpo-tabela" class="bg-white"></tbody>
@@ -402,12 +431,12 @@
                                                 <table class="w-full text-left text-xs sm:text-sm border-collapse whitespace-nowrap">
                                                     <thead class="bg-slate-100 text-slate-600 font-bold border-b sticky top-0 z-10">
                                                         <tr>
-                                                            <th class="border p-2 sm:p-3 w-20 text-center">Qtd</th>
-                                                            <th class="border p-2 sm:p-3 text-center">SKU</th>
+                                                            <th class="border px-2 py-2.5 w-16 text-center">Qtd</th>
+                                                            <th class="border px-2 py-2.5 w-24 text-center">SKU</th>
                                                             <th class="border p-2 sm:p-3">Equipamento</th>
-                                                            <th class="border p-2 sm:p-3 text-center">Estoque</th>
-                                                            <th class="border p-2 sm:p-3 text-center">À Vista</th>
-                                                            <th class="border p-2 sm:p-3 text-center">Parcelado</th>
+                                                            <th class="border px-2 py-2.5 w-20 text-center">Estoque</th>
+                                                            <th class="border px-2 py-2.5 w-28 text-center">À Vista</th>
+                                                            <th class="border px-2 py-2.5 w-28 text-center">Parcelado</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="corpo-tabela-evap" class="bg-white"></tbody>
@@ -632,14 +661,17 @@
             window.parametrosPorMarca[m] = { desconto: '0', rt: '0', uf: 'SP', frete: '3.0' };
         });
 
+        function ocultarTooltipSidebar() {
+            const tip = document.getElementById('sidebar-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
         function toggleSidebarDesktop() {
             const sidebar = document.getElementById('sidebar');
             const main = document.getElementById('main-content');
-            const icon = document.getElementById('toggle-icon');
             sidebar.classList.toggle('sidebar-collapsed');
             main.classList.toggle('sidebar-collapsed-margin');
-            icon.classList.toggle('fa-chevron-left');
-            icon.classList.toggle('fa-chevron-right');
+            ocultarTooltipSidebar();
         }
 
         function toggleMobileMenu() {
@@ -647,6 +679,7 @@
             const backdrop = document.getElementById('sidebar-backdrop');
             sidebar.classList.toggle('-translate-x-full');
             backdrop.classList.toggle('hidden');
+            ocultarTooltipSidebar();
         }
 
         function mudarAba(aba) {
@@ -655,16 +688,20 @@
                 document.getElementById('secao-' + s).classList.add('hidden');
                 const btn = document.getElementById('btn-aba-' + s);
                 if (btn) {
-                    btn.classList.remove('border-blue-400', 'bg-slate-800', 'text-slate-200');
-                    btn.classList.add('border-transparent', 'text-slate-400');
+                    btn.classList.remove('bg-slate-800', 'text-white', 'font-bold', 'border-slate-700/80');
+                    btn.classList.add('text-slate-400', 'font-medium', 'border-transparent');
+                    const icon = btn.querySelector('.aba-icon');
+                    if (icon) icon.classList.remove('text-blue-400');
                 }
             });
 
             document.getElementById('secao-' + aba).classList.remove('hidden');
             const btnAtivo = document.getElementById('btn-aba-' + aba);
             if (btnAtivo) {
-                btnAtivo.classList.remove('border-transparent', 'text-slate-400');
-                btnAtivo.classList.add('border-blue-400', 'bg-slate-800', 'text-slate-200');
+                btnAtivo.classList.remove('text-slate-400', 'font-medium', 'border-transparent');
+                btnAtivo.classList.add('bg-slate-800', 'text-white', 'font-bold', 'border-slate-700/80');
+                const iconAtivo = btnAtivo.querySelector('.aba-icon');
+                if (iconAtivo) iconAtivo.classList.add('text-blue-400');
             }
 
             const controlesSimulador = document.getElementById('controles-header-simulador');
@@ -736,7 +773,6 @@
                 slotTopo.appendChild(blocoParametros);
                 cardTopo.classList.remove('hidden');
 
-                // Oculta completamente a barra interna para não deixar espaço em branco acima de Condensadoras
                 barraInterna.classList.add('hidden');
                 barraInterna.classList.remove('flex');
                 btnLimparResumo.classList.remove('hidden');
@@ -757,7 +793,6 @@
                 slotMarca.appendChild(blocoParametros);
                 cardTopo.classList.add('hidden');
 
-                // Exibe parâmetros + Limpar Marca lado a lado dentro da aba
                 barraInterna.classList.remove('hidden');
                 barraInterna.classList.add('flex');
                 btnLimparResumo.classList.add('hidden');
@@ -909,6 +944,23 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Tooltips instantâneos quando a barra lateral está recolhida no desktop
+            const sidebar = document.getElementById('sidebar');
+            const tooltip = document.getElementById('sidebar-tooltip');
+
+            document.querySelectorAll('[data-sidebar-tip]').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    if (window.innerWidth < 768 || !sidebar.classList.contains('sidebar-collapsed')) return;
+                    const rect = el.getBoundingClientRect();
+                    tooltip.innerText = el.getAttribute('data-sidebar-tip');
+                    tooltip.classList.remove('hidden');
+                    tooltip.style.left = `${rect.right + 10}px`;
+                    tooltip.style.top = `${rect.top + (rect.height - tooltip.offsetHeight) / 2}px`;
+                });
+                el.addEventListener('mouseleave', ocultarTooltipSidebar);
+            });
+
+            // Inicializa dropdowns de Desconto, RT e Destino/Frete
             document.querySelectorAll('.custom-dropdown').forEach(dropdown => {
                 const id = dropdown.id.replace('dropdown-', '');
                 const lista = document.getElementById('lista-' + id);
