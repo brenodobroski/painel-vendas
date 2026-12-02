@@ -1384,6 +1384,13 @@ window.popularTabela = function(listaItens, tbody, container) {
         tbody.appendChild(tr);
         aplicarEstiloPromocaoLinha(tr, itemAtivo);
     });
+    // Busca os preços reais na API assim que a tabela é montada (inclusive em 0%)
+    if (typeof agendarCalculoAPI === 'function') {
+        agendarCalculoAPI();
+    } else if (typeof executarCalculoSeguro === 'function') {
+        executarCalculoSeguro();
+    }
+
 };
 window.populartabela = window.popularTabela;
 const popularTabela = window.popularTabela;
